@@ -3,6 +3,7 @@
 // Expects the server to run with MONGODB_URI pointing at a throwaway database and no RESEND_API_KEY / Google keys.
 // Do NOT run it against a second `next dev` while your own `pnpm dev` is up: two dev servers in one project keep rewriting
 // next-env.d.ts and trigger each other's rebuilds, so the browser reloads in a loop. Stop `pnpm dev` first (or test a `next build` + `next start`).
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const MONGO = process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27099";
@@ -72,6 +73,25 @@ t("scanner pre-fetch (GET) does NOT burn a fresh link", await (async () => {
 })());
 const me = (await a.get("/api/bootstrap")).data;
 t("bootstrap returns the signed-in user", me.user?.email === emailA && Array.isArray(me.campaigns));
+{
+  const browser = new Client();
+  await browser.signIn(`remember+${Date.now()}@example.com`);
+  const token = browser.jar.get("sw_session");
+  const id = createHash("sha256").update(token).digest("hex");
+  const sessions = db.collection("sessions");
+  const nearlyExpired = new Date(Date.now() + 60_000);
+  await sessions.updateOne({ _id: id }, { $set: { expiresAt: nearlyExpired } });
+  const boots = await Promise.all([browser.get("/api/bootstrap"), browser.get("/api/bootstrap")]);
+  const renewed = await sessions.findOne({ _id: id });
+  const cookieExpiry = renewed.expiresAt.toUTCString();
+  t("active browser sessions renew in the database and the persistent cookie",
+    renewed.expiresAt > nearlyExpired && browser.jar.get("sw_session") === token &&
+    boots.every(({ data, res }) => data.user && res.headers.get("set-cookie")?.includes(`Expires=${cookieExpiry}`)));
+  const expired = new Date(Date.now() - 5_000);
+  await sessions.updateOne({ _id: id }, { $set: { expiresAt: expired } });
+  const boot = await browser.get("/api/bootstrap");
+  t("expired sessions cannot renew", boot.data.user === null && !boot.res.headers.get("set-cookie"));
+}
 t("open-redirect via next= is neutralised", await (async () => {
   const x = new Client(); const r = await x.post("/api/auth/email", { email: `redir+${Date.now()}@example.com`, next: "//evil.com" });
   const v = await x.post("/api/auth/verify", { token: new URL(r.data.devLink).searchParams.get("token") }); return v.status === 200 && v.data.next === "/dashboard";

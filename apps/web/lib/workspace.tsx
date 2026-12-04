@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CampaignPreset } from "@street-wolf/db";
 import type { LabelNode } from "@street-wolf/core/labels";
+import { Button } from "@/components/ui/button";
 import { clearToday, setToday } from "@/lib/presence";
 import type { ScrapeConfig } from "@street-wolf/google-maps/fields";
 import { type Change, diffRow, EMPTY, isEmpty, mergeRows, type Row, sameRow, type SheetBase } from "@street-wolf/core/sheet-merge";
@@ -29,6 +30,7 @@ export type City = { id: string; name: string; scrape?: ScrapeConfig; /** Call-o
   stats?: Counts;
   /** Account mode: the rows have been fetched from the server. */
   loaded?: boolean;
+  outreachLoaded?: boolean;
   /** Bumped whenever rows arrive from the server (live scrape), so the sheet can drop its undo history. */
   syncTick?: number;
 };
@@ -79,12 +81,13 @@ class ApiError extends Error {
     super(message);
   }
 }
-async function call<T = unknown>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> {
+async function call<T = unknown>(method: string, path: string, body?: unknown, keepalive = false, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: body !== undefined ? { "content-type": "application/json" } : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     keepalive,
+    signal,
   });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data?.error ?? "Something went wrong");
@@ -104,7 +107,7 @@ function fromServer(list: ServerCampaign[], prev: Campaign[] = []): Campaign[] {
       ...d,
       cities: d.cities.map((city) => {
         const o = oldCity.get(city.id);
-        return o?.loaded ? { ...city, rows: o.rows, labels: o.labels, loaded: true } : city;
+        return o?.loaded || o?.outreachLoaded ? { ...city, rows: o.rows, labels: o.labels, loaded: o.loaded, outreachLoaded: o.outreachLoaded } : city;
       }),
     })),
   }));
@@ -149,6 +152,7 @@ type Workspace = {
   setSheet: (campaignId: string, domainId: string, cityId: string, patch: Pick<City, "rows" | "labels"> & { view?: City["view"] }) => void;
   /** Fetch a sheet's rows (no-op if already loaded). */
   loadSheet: (campaignId: string, domainId: string, cityId: string) => Promise<void>;
+  loadOutreachPage: (campaignId: string, domainId: string, cityId: string, options: { after: number; query: string; todo: boolean; signal: AbortSignal }) => Promise<{ through: number; next: number | null }>;
   /** Live scrape: pulls rows the scraper has saved since the last call into the open sheet. Returns the newest job for the sheet. */
   syncSheet: (campaignId: string, domainId: string, cityId: string) => Promise<ScrapeJob | null>;
   startScrape: (campaignId: string, domainId: string, cityId: string) => Promise<void>;
@@ -173,6 +177,7 @@ type SheetSync = SheetBase & {
   cid: string; did: string; cursor: number;
   timer?: ReturnType<typeof setTimeout>; retry?: ReturnType<typeof setTimeout>; fails: number;
   sending?: boolean; again?: boolean; syncing?: Promise<ScrapeJob | null>;
+  outreach?: { through: number; afterRow: number | null };
 };
 
 /** Rows the server rejects as invalid (400/413) are set aside one by one instead of blocking every later save. */
@@ -186,9 +191,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [incoming, setIncoming] = useState<IncomingInvite[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [startupFailed, setStartupFailed] = useState(false);
   // Latest state, so mutations persist immediately: the provider can unmount (route change) before an effect runs.
   const latest = useRef<Local>(empty);
   const accountRef = useRef<Account | null>(null);
+  const starting = useRef(false);
   const sheets = useRef(new Map<string, SheetSync>());
   const loading = useRef(new Set<string>());
   const lastRefresh = useRef(0);
@@ -202,7 +209,15 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const applyBoot = useCallback(
     (boot: { user: { id: string; email: string; name: string; title: string; avatarUrl: string | null; welcomed: boolean } | null; campaigns?: ServerCampaign[]; incomingInvites?: IncomingInvite[] }) => {
-      if (!boot.user) return;
+      if (boot.user === null) {
+        accountRef.current = null;
+        setAccount(null);
+        latest.current = empty;
+        setLocal(empty);
+        setIncoming([]);
+        clearToday();
+        return;
+      }
       clearToday();
       const acc = { id: boot.user.id, email: boot.user.email, avatarUrl: boot.user.avatarUrl };
       accountRef.current = acc;
@@ -245,18 +260,32 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [refresh],
   );
 
-  // Hydrate: ask the server who we are. No session -> signed out (the shell sends people to /signup).
-  useEffect(() => {
-    (async () => {
-      try {
-        localStorage.removeItem(LEGACY_KEY);
-      } catch {}
-      try {
-        applyBoot(await call("GET", "/api/bootstrap"));
-      } catch {}
-      setReady(true);
-    })();
+  const start = useCallback((retry = false) => {
+    if (starting.current) return;
+    starting.current = true;
+    void call<Parameters<typeof applyBoot>[0]>("GET", retry ? "/api/bootstrap?retry=1" : "/api/bootstrap")
+      .then((boot) => {
+        applyBoot(boot);
+        setReady(true);
+      })
+      .catch(() => setStartupFailed(true))
+      .finally(() => { starting.current = false; });
   }, [applyBoot]);
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem(LEGACY_KEY);
+    } catch {}
+    start();
+  }, [start]);
+
+  // A server-confirmed missing session can send the user to sign in. A failed request cannot.
+  useEffect(() => {
+    if (!ready || account) return;
+    const signup = new URL("/signup", window.location.origin);
+    signup.searchParams.set("next", window.location.pathname + window.location.search);
+    window.location.replace(signup);
+  }, [ready, account]);
 
   // While the tab is open, re-pull the workspace every 2 minutes so teammates' outreach reaches the charts without a reload.
   useEffect(() => {
@@ -467,6 +496,27 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     [mutate],
   );
 
+  const loadOutreachPage = useCallback<Workspace["loadOutreachPage"]>(
+    async (cid, did, pid, { after, query, todo, signal }) => {
+      const params = new URLSearchParams({ outreach: "1", after: String(after), q: query, todo: todo ? "1" : "0" });
+      type Page = { rows: { row: number; cells: Row; label: string | null }[]; next: number | null; stats: Counts; cursor: number };
+      const page = await call<Page>("GET", `/api/campaigns/${cid}/domains/${did}/places/${pid}/sheet?${params}`, undefined, false, signal);
+      signal.throwIfAborted();
+      const through = page.rows.at(-1)?.row ?? after;
+      const sh = sheets.current.get(pid) ?? { cid, did, cursor: page.cursor, baseRows: [], baseLabels: {}, fails: 0 };
+      sheets.current.set(pid, sh);
+      if (!sh.outreach || sh.outreach.through !== through) sh.outreach = { through, afterRow: null };
+      // A page can arrive while an edit is saving. Bring in new rows without replacing the baseline of that edit.
+      const rows = sh.sending ? page.rows.filter(({ row }) => !(row in sh.baseRows)) : page.rows;
+      editCity(pid, (city) => {
+        const m = mergeRows(sh, city, rows);
+        return { ...city, rows: m.rows, labels: m.labels, stats: page.stats, outreachLoaded: true };
+      });
+      return { through, next: page.next };
+    },
+    [editCity],
+  );
+
   /**
    * Rows and labels saved by the scraper or a teammate arrive here, for every open sheet. They are merged cell by cell: what the
    * person has typed and not yet saved stays theirs, everything else takes the server's value. Returns the newest job for the sheet.
@@ -479,17 +529,18 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       type Page = { job: ScrapeJob | null; rows: { row: number; cells: Row; label: string | null }[]; more: boolean; cursor: { at: number; row: number } | null; now: number; stats: Counts };
       const run = async () => {
         let job: ScrapeJob | null = null;
-        let since = Math.max(0, sh.cursor - 3000);
-        let afterRow: number | null = null;
-        for (let guard = 0; guard < 50; guard++) {
+        const outreach = sh.outreach;
+        let since = Math.max(0, outreach?.afterRow != null ? sh.cursor : sh.cursor - 3000);
+        let afterRow: number | null = outreach?.afterRow ?? null;
+        for (let guard = 0; guard < (outreach ? 1 : 50); guard++) {
           const r: Page = await call<Page>(
             "GET",
-            `/api/campaigns/${cid}/domains/${did}/places/${pid}/sync?since=${since}${afterRow !== null ? `&afterRow=${afterRow}` : ""}`,
+            `/api/campaigns/${cid}/domains/${did}/places/${pid}/sync?since=${since}${afterRow !== null ? `&afterRow=${afterRow}` : ""}${outreach ? `&through=${outreach.through}` : ""}`,
           );
           job = r.job;
           // While a save is in flight the server may already hold rows the browser hasn't been told about; merging now could
           // mistake the person's own new row for somebody else's. Try again on the next poll.
-          if (sh.sending) return job;
+          if (sh.sending || sh.outreach !== outreach) return job;
           // Nothing new and the counters are the same: leave the store alone (a state update re-renders the whole app).
           const known = findCity(pid)?.stats;
           const unchanged = !r.rows.length && !!known && known.leads === r.stats.leads && known.outreached === r.stats.outreached && known.converted === r.stats.converted;
@@ -507,10 +558,15 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           }));
           if (!r.more || !r.cursor) {
             sh.cursor = r.now;
+            if (outreach) outreach.afterRow = null;
             break;
           }
           since = r.cursor.at; // a big backlog: keep pulling, paged by (time, row), until we've caught up
           afterRow = r.cursor.row;
+          if (outreach) {
+            sh.cursor = since;
+            outreach.afterRow = afterRow;
+          }
         }
         return job;
       };
@@ -704,6 +760,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         }
       },
       loadSheet,
+      loadOutreachPage,
       syncSheet,
       startScrape,
       stopScrape,
@@ -716,12 +773,29 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         window.location.href = google ? `/api/auth/google?next=${encodeURIComponent(next)}` : `/signup?next=${encodeURIComponent(next)}`;
       },
       signOut: async () => {
-        await call("POST", "/api/auth/logout").catch(() => {});
+        try {
+          await call("POST", "/api/auth/logout");
+        } catch {
+          setError("Couldn't sign out. Check your connection and try again.");
+          return;
+        }
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/"; // hard reload clears every trace of the account from memory
       },
     };
-  }, [local, account, incoming, error, ready, updateProfile, mutate, editDomains, sync, refresh, loadSheet, syncSheet, startScrape, stopScrape, scheduleSheet]);
+  }, [local, account, incoming, error, ready, updateProfile, mutate, editDomains, sync, refresh, loadSheet, loadOutreachPage, syncSheet, startScrape, stopScrape, scheduleSheet]);
+
+  if (startupFailed) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
+        <p role="status" className="text-neutral-600">Couldn&apos;t reach Street Wolf. Check your connection and try again.</p>
+        <Button variant="outline" onClick={() => {
+          setStartupFailed(false);
+          start(true);
+        }}>Try again</Button>
+      </main>
+    );
+  }
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -30,7 +30,7 @@ function Toast({ n, onDone }: { n: Item; onDone: () => void }) {
     <div
       role="status"
       onClick={() => (setShown(false), setTimeout(onDone, 300))}
-      className={cn("pointer-events-auto w-72 cursor-pointer rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-lg transition-all duration-300 ease-out", shown ? "translate-x-0 opacity-100" : "translate-x-4 opacity-0")}
+      className={cn("pointer-events-auto w-72 max-w-full cursor-pointer rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-lg transition-all duration-300 ease-out", shown ? "opacity-100" : "-translate-y-2 opacity-0 sm:translate-x-4 sm:translate-y-0")}
     >
       <p className="text-sm font-medium">{n.title}</p>
       {n.body && <p className="mt-0.5 line-clamp-2 text-sm text-neutral-500">{n.body}</p>}
@@ -110,8 +110,8 @@ export function NotificationBell() {
   }
 
   return (
-    <div ref={box} className="relative">
-      <div className="pointer-events-none fixed right-4 top-20 z-50 flex flex-col gap-2" aria-live="polite">
+    <div ref={box} className="sm:relative">
+      <div className="pointer-events-none fixed inset-x-3 top-16 z-50 flex flex-col items-end gap-2 sm:left-auto sm:right-4 sm:top-20" aria-live="polite">
         {toasts.map((n) => (
           <Toast key={n.id} n={n} onDone={() => drop(n.id)} />
         ))}
@@ -121,14 +121,14 @@ export function NotificationBell() {
         {unread > 0 && <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-neutral-950 px-1 text-[10px] font-medium leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-2 w-80 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl">
+        <div className="absolute inset-x-3 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl sm:inset-x-auto sm:right-0 sm:w-80">
           <p className="border-b border-neutral-100 px-4 py-3 text-sm font-medium">Notifications</p>
-          <ul className="max-h-96 divide-y divide-neutral-100 overflow-y-auto">
+          <ul className="max-h-[min(24rem,calc(100dvh-12rem))] divide-y divide-neutral-100 overflow-y-auto sm:max-h-[min(24rem,calc(100dvh-8rem))]">
             {items.length === 0 && <li className="px-4 py-8 text-center text-sm text-neutral-400">Nothing yet</li>}
             {items.map((n) => (
               <li key={n.id} className="px-4 py-3">
-                <p className={cn("text-sm", !n.read && "font-medium")}>{n.title}</p>
-                <p className="text-sm text-neutral-500">{n.body}</p>
+                <p className={cn("wrap-anywhere text-sm", !n.read && "font-medium")}>{n.title}</p>
+                <p className="wrap-anywhere text-sm text-neutral-500">{n.body}</p>
                 <p className="mt-0.5 text-xs text-neutral-400">{ago(n.at)}</p>
                 {n.type === "invite_received" && n.data.inviteId && (
                   <div className="mt-2 flex gap-2">

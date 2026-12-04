@@ -10,9 +10,9 @@ const rate = conversionRate;
 
 function Mini({ label, value, left }: { label: string; value: string | number; left?: boolean }) {
   return (
-    <span className={left ? "text-left" : "text-center"}>
+    <span className={cn("min-w-0", left ? "text-left" : "text-center")}>
       <span className="block font-brand text-lg font-bold leading-none tracking-[-0.03em] tabular-nums">{value}</span>
-      <span className="block text-[10px] uppercase tracking-wide text-neutral-400">{label}</span>
+      <span className="block wrap-anywhere text-[10px] uppercase tracking-wide text-neutral-400">{label}</span>
     </span>
   );
 }
@@ -57,7 +57,7 @@ function AddDomain({ onAdd }: { onAdd: (name: string) => void }) {
       </button>
       {open && (
         <form
-          className="absolute left-0 top-11 z-20 w-80 rounded-2xl border border-neutral-200 bg-white p-4 shadow-xl"
+          className="absolute top-11 left-0 z-20 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-neutral-200 bg-white p-4 shadow-xl lg:right-0 lg:left-auto"
           onSubmit={(e) => {
             e.preventDefault();
             if (!name.trim()) return;
@@ -101,7 +101,7 @@ function DomainCard({ campaign, domain, detailed }: { campaign: Campaign; domain
   );
 
   return (
-    <section className="group rounded-2xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-400">
+    <section className="group min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-400 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate font-brand text-2xl font-bold tracking-[-0.03em]">{domain.name}</h2>
@@ -114,13 +114,13 @@ function DomainCard({ campaign, domain, detailed }: { campaign: Campaign; domain
             ask({ name: domain.name, what: "domain", detail: `This permanently deletes the domain, its ${domain.cities.length} ${domain.cities.length === 1 ? "city" : "cities"} and all ${total.leads} leads in them, for everyone on this campaign. It can't be undone.`, run: () => removeDomain(campaign.id, domain.id) })
           }
           aria-label={`Remove ${domain.name}`}
-          className="text-neutral-400 opacity-0 transition-opacity hover:text-neutral-950 group-hover:opacity-100 focus-visible:opacity-100"
+          className="text-neutral-400 transition-opacity hover:text-neutral-950 pointer-fine:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
         >
           <X className="size-4" />
         </button>
       </div>
       {detailed && (
-        <div className="mt-4 grid grid-cols-4 gap-2 border-y border-neutral-100 py-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 border-y border-neutral-100 py-3 sm:grid-cols-4">
           <Mini left label="Leads" value={total.leads} />
           <Mini left label="Outreached" value={total.outreached} />
           <Mini left label="Converted" value={total.converted} />
@@ -128,17 +128,17 @@ function DomainCard({ campaign, domain, detailed }: { campaign: Campaign; domain
         </div>
       )}
 
-      <div className={cn("mt-4", detailed ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-2")}>
+      <div className={cn("mt-4", detailed ? "grid gap-2 min-[400px]:grid-cols-2" : "flex flex-wrap gap-2")}>
         {domain.cities.map((c) => {
           const st = cityStats(c, campaign.labelTree);
           return detailed ? (
             <div key={c.id} className="group/chip relative rounded-2xl border border-neutral-200 transition-colors hover:border-neutral-950">
-              <Link href={`/dashboard/maps/${campaign.id}/${domain.id}/${c.id}`} className="relative block p-4">
+              <Link href={`/dashboard/maps/${campaign.id}/${domain.id}/${c.id}`} className="relative block p-3 sm:p-4">
                 <LinkPending overlay />
                 <span className="block truncate pr-4 text-sm font-medium">{c.name}</span>
                 <span className="mt-3 grid grid-cols-2 divide-x divide-neutral-100">
-                  <span className="pr-3"><Mini left label="Leads" value={st.leads} /></span>
-                  <span className="pl-4"><Mini left label="Outreached" value={st.outreached} /></span>
+                  <span className="pr-2"><Mini left label="Leads" value={st.leads} /></span>
+                  <span className="pl-2"><Mini left label="Outreached" value={st.outreached} /></span>
                 </span>
                 <span className="mt-4 block h-1.5 overflow-hidden rounded-full bg-neutral-100">
                   <span
@@ -150,22 +150,22 @@ function DomainCard({ campaign, domain, detailed }: { campaign: Campaign; domain
               <button
                 onClick={() => askCity(c)}
                 aria-label={`Remove ${c.name}`}
-                className="absolute right-2 top-2 hidden text-neutral-400 hover:text-neutral-950 group-hover/chip:block"
+                className="absolute right-2 top-2 text-neutral-400 hover:text-neutral-950 pointer-fine:opacity-0 group-hover/chip:opacity-100 focus-visible:opacity-100"
               >
                 <X className="size-3.5" />
               </button>
             </div>
           ) : (
-            <span key={c.id} className="group/chip inline-flex items-center rounded-full border border-neutral-300 transition-colors hover:border-neutral-950">
-              <Link href={`/dashboard/maps/${campaign.id}/${domain.id}/${c.id}`} className="flex items-center gap-2 py-1.5 pl-3.5 pr-2 text-sm">
-                {c.name}
+            <span key={c.id} className="group/chip inline-flex max-w-full items-center rounded-full border border-neutral-300 transition-colors hover:border-neutral-950">
+              <Link href={`/dashboard/maps/${campaign.id}/${domain.id}/${c.id}`} className="flex min-w-0 items-center gap-2 py-1.5 pl-3.5 pr-2 text-sm">
+                <span className="truncate">{c.name}</span>
                 <LinkPending />
                 <span className="rounded-full bg-neutral-100 px-1.5 text-xs tabular-nums text-neutral-500">{st.leads}</span>
               </Link>
               <button
                 onClick={() => askCity(c)}
                 aria-label={`Remove ${c.name}`}
-                className="mr-1.5 hidden text-neutral-400 hover:text-neutral-950 group-hover/chip:block"
+                className="mr-1.5 shrink-0 text-neutral-400 hover:text-neutral-950 pointer-fine:opacity-0 group-hover/chip:opacity-100 focus-visible:opacity-100"
               >
                 <X className="size-3.5" />
               </button>
@@ -199,7 +199,7 @@ export function MapsHome({ id }: { id: string }) {
   if (!ready) return null;
   if (!campaign) {
     return (
-      <div className="px-6 py-10">
+      <div className="px-4 py-10 sm:px-6">
         <Link href="/dashboard" className="text-sm text-neutral-500 hover:text-neutral-950">← Back to dashboard</Link>
         <p className="mt-6 text-neutral-500">Campaign not found.</p>
       </div>
@@ -207,31 +207,31 @@ export function MapsHome({ id }: { id: string }) {
   }
 
   return (
-    <div className="w-full px-6 pb-12">
+    <div className="w-full px-4 pb-12 sm:px-6">
       <Link href="/dashboard" className="mt-4 inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950">
-        <ArrowLeft className="size-4" /> {campaign.name}
+        <ArrowLeft className="size-4 shrink-0" /> <span className="min-w-0 wrap-anywhere">{campaign.name}</span>
       </Link>
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <span className="flex size-14 items-center justify-center rounded-2xl border border-neutral-200">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-neutral-200 sm:size-14">
           <BrandIcon name="googlemaps" colored className="size-7" />
         </span>
-        <div>
-          <h1 className="font-brand text-4xl font-bold tracking-[-0.04em] sm:text-5xl">Google Maps</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-brand text-3xl font-bold tracking-[-0.04em] sm:text-5xl">Google Maps</h1>
           <p className="text-neutral-500">Add a domain to hunt, then the places to hunt it in.</p>
         </div>
-        <div className="ml-auto flex items-center gap-5">
-        <AddDomain onAdd={(n) => addDomain(campaign.id, n)} />
-        <button
-          role="switch"
-          aria-checked={detailed}
-          onClick={() => setDetailed((d) => !d)}
-          className="flex items-center gap-2.5 text-sm text-neutral-600 hover:text-neutral-950"
-        >
-          Detailed view
-          <span className={cn("flex h-6 w-10 items-center rounded-full p-0.5 transition-colors", detailed ? "bg-neutral-950" : "bg-neutral-300")}>
-            <span className={cn("size-5 rounded-full bg-white shadow transition-transform", detailed && "translate-x-4")} />
-          </span>
-        </button>
+        <div className="flex w-full flex-wrap items-center gap-3 sm:gap-5 lg:ml-auto lg:w-auto">
+          <AddDomain onAdd={(n) => addDomain(campaign.id, n)} />
+          <button
+            role="switch"
+            aria-checked={detailed}
+            onClick={() => setDetailed((d) => !d)}
+            className="flex items-center gap-2.5 text-sm text-neutral-600 hover:text-neutral-950"
+          >
+            Detailed view
+            <span className={cn("flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors", detailed ? "bg-neutral-950" : "bg-neutral-300")}>
+              <span className={cn("size-5 rounded-full bg-white shadow transition-transform", detailed && "translate-x-4")} />
+            </span>
+          </button>
         </div>
       </div>
 

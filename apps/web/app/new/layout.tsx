@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "New campaign · Street Wolf", robots
 export default function NewCampaignLayout({ children }: LayoutProps<"/new">) {
   return (
     <WorkspaceProvider>
-      <div className="flex min-h-screen flex-col bg-white">
-        <header className="flex h-16 items-center justify-center">
+      <div className="flex min-h-dvh flex-col bg-white">
+        <header className="flex h-14 items-center justify-center sm:h-16">
           <Logo href="/dashboard" />
         </header>
         {children}

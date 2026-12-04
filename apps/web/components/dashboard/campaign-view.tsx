@@ -16,9 +16,9 @@ import { type Campaign, useWorkspace } from "@/lib/workspace";
 
 export function Metric({ label, value, hint }: { label: string; value: string | number; hint: string }) {
   return (
-    <div className="rounded-2xl border border-neutral-200 p-5">
+    <div className="min-w-0 rounded-2xl border border-neutral-200 p-3 sm:p-5">
       <p className="text-sm text-neutral-500">{label}</p>
-      <p className="mt-3 font-brand text-4xl font-bold tracking-[-0.04em] tabular-nums">{value}</p>
+      <p className="mt-2 font-brand text-2xl font-bold tracking-[-0.04em] wrap-anywhere tabular-nums sm:mt-3 sm:text-4xl">{value}</p>
       <p className="mt-1 text-xs text-neutral-400">{hint}</p>
     </div>
   );
@@ -82,7 +82,7 @@ export function OutreachChart({ series, className, title = "Outreach per day" }:
   };
 
   return (
-    <section className={cn("rounded-2xl border border-neutral-200 p-5", className)}>
+    <section className={cn("min-w-0 rounded-2xl border border-neutral-200 p-3 sm:p-5", className)}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="font-semibold tracking-tight">{title}</h3>
@@ -93,16 +93,16 @@ export function OutreachChart({ series, className, title = "Outreach per day" }:
       {series.length > 1 && (
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
           {series.map((s) => (
-            <li key={s.id} className="flex items-center gap-1.5 text-xs text-neutral-600">
-              <span className="size-2 rounded-full" style={{ background: s.color }} />
-              <span className="max-w-40 truncate">{s.label}</span>
+            <li key={s.id} className="flex max-w-full min-w-0 items-center gap-1.5 text-xs text-neutral-600">
+              <span className="size-2 shrink-0 rounded-full" style={{ background: s.color }} />
+              <span className="max-w-40 truncate" title={s.label}>{s.label}</span>
             </li>
           ))}
         </ul>
       )}
       <div className="relative mt-4">
         <span className="absolute left-0 top-0 text-[10px] text-neutral-400">{max}</span>
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-52 w-full overflow-visible" role="img" aria-label={title}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-36 w-full overflow-visible sm:h-52" role="img" aria-label={title}>
           <defs>
             {series.map((s, i) => (
               <linearGradient key={s.id} id={`${uid}-${i}`} x1="0" y1="0" x2="0" y2="1">
@@ -167,13 +167,13 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
   const preset = presetById(campaign.preset);
 
   return (
-    <article className="space-y-6 rounded-3xl border border-neutral-200 p-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0 max-w-full rounded-2xl border-2 border-dotted border-neutral-300 px-6 py-4">
+    <article className="space-y-6 rounded-3xl border border-neutral-200 p-3 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0 max-w-full rounded-2xl border-2 border-dotted border-neutral-300 px-4 py-3 sm:px-6 sm:py-4">
           <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">Campaign name:</p>
-          <h2 className="truncate font-brand text-4xl font-bold tracking-[-0.04em]">{campaign.name}</h2>
+          <h2 className="font-brand text-3xl font-bold tracking-[-0.04em] wrap-anywhere sm:text-4xl">{campaign.name}</h2>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <span title={preset.tagline} className="flex h-10 items-center rounded-xl border border-neutral-200 px-3 text-sm font-semibold">
             {preset.name}
           </span>
@@ -192,98 +192,102 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
         <Metric label="Conversion rate" value={rate} hint="Converted / outreached" />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
-      <OutreachChart
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]">
+        <OutreachChart
           series={members.map((m) => ({ id: m.label, label: m.label, color: m.color, data: memberOutreachPerDay(campaign, m.userId) }))}
-          className="lg:col-span-2"
         />
-      <section className="rounded-2xl border border-neutral-200 p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold tracking-tight">Team</h3>
-          <div className="flex items-center gap-2">
-          <Link
-            href={`/dashboard/team/${campaign.id}`}
-            className="flex items-center gap-1 rounded-full border border-neutral-300 px-2.5 py-1 text-xs text-neutral-600 hover:border-neutral-950 hover:text-neutral-950"
-          >
-            Detailed view
-            <LinkPending />
-            <ArrowUpRight className="size-3.5" />
-          </Link>
-          {campaign.myRole !== "member" && (
-          <button
-            onClick={() => setAdding((a) => !a)}
-            aria-label="Add friend"
-            className="flex size-7 items-center justify-center rounded-full border border-dashed border-neutral-400 text-neutral-500 hover:border-neutral-950 hover:text-neutral-950"
-          >
-            <Plus className="size-3.5" />
-          </button>
-          )}
-          </div>
-        </div>
-        {adding && (
-          <form
-            className="mt-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const v = draft.trim().toLowerCase();
-              if (/\S+@\S+\.\S+/.test(v)) addTeamMember(campaign.id, v);
-              setDraft("");
-              setAdding(false);
-            }}
-          >
-            <input
-              autoFocus
-              type="email"
-              required
-              placeholder="friend@company.com"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && setAdding(false)}
-              className="h-10 w-full rounded-xl border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-950"
-            />
-          </form>
-        )}
-        <ul className="mt-3 divide-y divide-neutral-100">
-          {members.map((m) => (
-            <li key={m.label} className="flex items-center gap-3 py-3">
-              <span className="relative">
-                <Avatar
-                  name={m.label}
-                  src={m.src}
-                  className={cn("size-10 ring-2", !m.src && "bg-neutral-500")}
-                  style={{ "--tw-ring-color": m.color } as React.CSSProperties}
-                />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{m.label}</span>
-                <span className="block text-xs text-neutral-500">{m.status}</span>
-              </span>
-              {m.inviteLink && <InviteLink link={m.inviteLink} />}
-              {!m.userId && (
+        <section className="min-w-0 rounded-2xl border border-neutral-200 p-3 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold tracking-tight">Team</h3>
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/dashboard/team/${campaign.id}`}
+                className="flex min-h-9 items-center gap-1 rounded-full border border-neutral-300 px-2.5 py-1 text-xs text-neutral-600 hover:border-neutral-950 hover:text-neutral-950 sm:min-h-0"
+              >
+                Detailed view
+                <LinkPending />
+                <ArrowUpRight className="size-3.5" />
+              </Link>
+              {campaign.myRole !== "member" && (
                 <button
-                  type="button"
-                  title="Revoke this invite"
-                  onClick={() => removeInvite(m.label, campaign.id)}
-                  className="shrink-0 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-500 hover:border-neutral-950 hover:text-neutral-950"
+                  onClick={() => setAdding((a) => !a)}
+                  aria-label="Add friend"
+                  aria-expanded={adding}
+                  className="flex size-9 items-center justify-center rounded-full border border-dashed border-neutral-400 text-neutral-500 hover:border-neutral-950 hover:text-neutral-950 sm:size-7"
                 >
-                  Revoke
+                  <Plus className="size-3.5" />
                 </button>
               )}
-              {m.userId && (
-                <span className="shrink-0 text-right" title="Outreach done today">
-                  <span className="block font-brand text-xl font-bold leading-none tracking-[-0.03em] tabular-nums">{m.today}</span>
-                  <span className="mt-1 block text-[10px] text-neutral-400">today</span>
+            </div>
+          </div>
+          {adding && (
+            <form
+              className="mt-3 flex flex-wrap items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const v = draft.trim().toLowerCase();
+                if (/\S+@\S+\.\S+/.test(v)) addTeamMember(campaign.id, v);
+                setDraft("");
+                setAdding(false);
+              }}
+            >
+              <input
+                autoFocus
+                type="email"
+                required
+                aria-label="Email address"
+                placeholder="friend@company.com"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setAdding(false)}
+                className="h-10 min-w-0 flex-1 basis-32 rounded-xl border border-neutral-300 px-3 text-base outline-none focus:border-neutral-950 sm:text-sm"
+              />
+              <button type="submit" className="h-10 shrink-0 rounded-full bg-neutral-950 px-4 text-sm font-medium text-white hover:bg-neutral-800">Invite</button>
+            </form>
+          )}
+          <ul className="mt-3 divide-y divide-neutral-100">
+            {members.map((m) => (
+              <li key={m.label} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3">
+                <span className="relative">
+                  <Avatar
+                    name={m.label}
+                    src={m.src}
+                    className={cn("size-10 ring-2", !m.src && "bg-neutral-500")}
+                    style={{ "--tw-ring-color": m.color } as React.CSSProperties}
+                  />
                 </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+                <span className={cn("min-w-0", !m.userId && "col-span-2")}>
+                  <span className="block text-sm font-medium wrap-anywhere">{m.label}</span>
+                  <span className="block text-xs text-neutral-500">{m.status}</span>
+                </span>
+                {!m.userId && (
+                  <div className="col-span-2 col-start-2 flex flex-wrap gap-2">
+                    {m.inviteLink && <InviteLink link={m.inviteLink} />}
+                    <button
+                      type="button"
+                      title="Revoke this invite"
+                      onClick={() => removeInvite(m.label, campaign.id)}
+                      className="shrink-0 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-500 hover:border-neutral-950 hover:text-neutral-950"
+                    >
+                      Revoke
+                    </button>
+                  </div>
+                )}
+                {m.userId && (
+                  <span className="shrink-0 text-right" title="Outreach done today">
+                    <span className="block font-brand text-xl font-bold leading-none tracking-[-0.03em] tabular-nums">{m.today}</span>
+                    <span className="mt-1 block text-[10px] text-neutral-400">today</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <section>
         <h3 className="font-semibold tracking-tight">Features</h3>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <PlatformTiles campaign={campaign} platformIds={used.map((m) => m.id)} />
         </div>
         {used.length === 0 && <p className="mt-2 text-sm text-neutral-500">No features switched on for this campaign.</p>}

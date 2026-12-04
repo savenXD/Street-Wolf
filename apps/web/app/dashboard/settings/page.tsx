@@ -11,15 +11,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="mt-8">
       <h3 className="text-sm font-semibold tracking-tight text-neutral-500">{title}</h3>
-      <div className="mt-3 rounded-2xl border border-neutral-200 bg-white px-5">{children}</div>
+      <div className="mt-3 rounded-2xl border border-neutral-200 bg-white px-3 sm:px-5">{children}</div>
     </section>
   );
 }
 
 function Row({ title, hint, children }: { title: string; hint?: string; children?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-neutral-100 py-4 last:border-0">
-      <div>
+    <div className="flex items-center justify-between gap-3 border-b border-neutral-100 py-4 last:border-0 sm:gap-4 [&>*:not(:first-child)]:shrink-0">
+      <div className="min-w-0 flex-1 wrap-anywhere">
         <p className="text-sm font-medium">{title}</p>
         {hint && <p className="text-sm text-neutral-500">{hint}</p>}
       </div>
@@ -46,12 +46,12 @@ function DataSection() {
               {owner && <DangerButton onClick={() => ask({ name: c.name, what: "campaign", detail: "This permanently deletes the campaign with every domain, city, sheet and lead in it, for all members.", run: () => deleteCampaign(c.id) })} />}
             </Row>
             {c.domains.map((d) => (
-              <div key={d.id} className="ml-4 border-l border-neutral-200 pl-4">
+              <div key={d.id} className="ml-1 border-l border-neutral-200 pl-2 sm:ml-4 sm:pl-4">
                 <Row title={d.name} hint="Domain">
                   {admin && <DangerButton onClick={() => ask({ name: d.name, what: "domain", detail: `This permanently deletes the domain and all its cities and leads from "${c.name}".`, run: () => removeDomain(c.id, d.id) })} />}
                 </Row>
                 {d.cities.map((city) => (
-                  <div key={city.id} className="ml-4 border-l border-neutral-200 pl-4">
+                  <div key={city.id} className="ml-1 border-l border-neutral-200 pl-2 sm:ml-4 sm:pl-4">
                     <Row title={city.name} hint="City">
                       {admin && <DangerButton onClick={() => ask({ name: city.name, what: "city", detail: `This permanently deletes the sheet and every lead in ${city.name} (${d.name}).`, run: () => removeCity(c.id, d.id, city.id) })} />}
                     </Row>
@@ -72,7 +72,7 @@ export default function SettingsPage() {
   const { editProfile } = useShellActions();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
       <h2 className="text-2xl font-semibold tracking-tight">Settings</h2>
       <Section title="Profile">
         <Row title={name || "You"} hint={email ?? ""}>
@@ -103,7 +103,7 @@ export default function SettingsPage() {
 
       <Section title="Integrations">
         <Row title="Google Maps" hint="Lead source for campaigns.">
-          <span className="rounded-full border border-neutral-300 px-2.5 py-0.5 text-xs">Built in</span>
+          <span className="rounded-full border border-neutral-300 px-2.5 py-0.5 text-xs whitespace-nowrap">Built in</span>
         </Row>
         <ScraperTokens />
       </Section>

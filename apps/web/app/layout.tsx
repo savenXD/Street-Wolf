@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { AndroidInstall } from "@/components/android-install";
+import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -57,7 +59,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${brand.variable} h-full bg-white antialiased`}
     >
-      <body className="min-h-full bg-white font-sans text-neutral-950">{children}</body>
+      <body className="min-h-full bg-white font-sans text-neutral-950">
+        <AndroidInstall />
+        {children}
+        <RegisterServiceWorker />
+      </body>
     </html>
   );
 }

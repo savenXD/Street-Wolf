@@ -1,12 +1,13 @@
 import { col } from "@street-wolf/db";
 import { api, ok } from "@/lib/server/http";
-import { currentUser } from "@/lib/server/session";
+import { COOKIE, cookieOptions, restoreBrowserSession } from "@/lib/server/session";
 import { loadWorkspace, unreadCount } from "@/lib/server/workspace";
 
 /** One call that hydrates the whole app. Anonymous callers get { user: null } so the client sends them to sign in. */
 export const GET = api(async (req) => {
-  const user = await currentUser(req);
-  if (!user) return ok({ user: null });
+  const session = await restoreBrowserSession(req);
+  if (!session) return ok({ user: null });
+  const { user, token, expiresAt } = session;
   const [campaigns, unread, incoming] = await Promise.all([
     loadWorkspace(user._id),
     unreadCount(user._id),
@@ -14,7 +15,7 @@ export const GET = api(async (req) => {
   ]);
   const cs = await (await col("campaigns")).find({ _id: { $in: incoming.map((i) => i.campaignId) } }).toArray();
   const inviters = await (await col("users")).find({ _id: { $in: incoming.map((i) => i.invitedBy) } }).toArray();
-  return ok({
+  const response = ok({
     user: { id: user._id, email: user.email, name: user.name, title: user.title, avatarUrl: user.avatarUrl, welcomed: user.welcomed },
     campaigns,
     unread,
@@ -26,4 +27,6 @@ export const GET = api(async (req) => {
       role: i.role,
     })),
   });
+  response.cookies.set(COOKIE, token, cookieOptions(expiresAt));
+  return response;
 });

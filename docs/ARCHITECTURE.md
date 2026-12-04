@@ -109,7 +109,7 @@ document limit and rewrite the whole sheet on every keystroke. As documents, edi
   GET-consumed token. Same response whether or not the account exists. 5 requests / 15 min per address, 20 / hour per IP.
 * **Google:** `GET /api/auth/google` (PKCE + one-time `state`) → callback. Unverified Google emails are rejected.
 * **Sessions:** opaque random token in an `HttpOnly; SameSite=Lax; Secure` cookie. Only its hash is stored, so a database leak
-  can't be replayed. 30 days (`SESSION_DAYS`). Logout deletes the row.
+  can't be replayed. Sessions have a 30-day lifetime by default (`SESSION_DAYS`). Workspace requests renew active sessions, at most once a day with the default lifetime. Logout deletes the row.
 * **CSRF:** SameSite=Lax plus an `Origin` check on every mutating request.
 * **Scrapers:** `Authorization: Bearer swk_…`. Tokens can ingest and claim jobs but can't manage the account.
 * Signing in never auto-joins a team. An invite waits in the bell until the person accepts it.

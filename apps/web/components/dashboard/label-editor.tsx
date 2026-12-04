@@ -24,7 +24,7 @@ export function LabelEditor({ tree, onSave, onClose }: { tree: LabelNode; onSave
       <div>
         {rows.map(({ n, depth }) => (
           <div key={n.id}>
-            <div className="flex items-center gap-2 py-1" style={{ paddingLeft: depth * 22 }}>
+            <div className="flex items-center gap-2 py-1" style={{ paddingInlineStart: `min(${depth * 22}px, 25%)` }}>
               {depth > 0 && <span className="h-px w-3 shrink-0 bg-neutral-300" />}
               <button
                 onClick={() => setPicking(picking === n.id ? null : n.id)}
@@ -35,21 +35,22 @@ export function LabelEditor({ tree, onSave, onClose }: { tree: LabelNode; onSave
               <input
                 value={n.name}
                 onChange={(e) => setDraft(mapNode(draft, n.id, (x) => ({ ...x, name: e.target.value })))}
-                className="h-9 min-w-0 flex-1 rounded-lg border border-neutral-200 px-3 text-sm outline-none focus:border-neutral-950"
+                aria-label={`Label name: ${n.name}`}
+                className="h-9 min-w-0 flex-1 rounded-lg border border-neutral-200 px-2 text-base outline-none focus:border-neutral-950 sm:px-3 sm:text-sm"
               />
-              <button onClick={() => setDraft(addChild(draft, n.id))} aria-label={`Add under ${n.name}`} title="Add a label under this one" className="flex size-8 items-center justify-center rounded-full border border-dashed border-neutral-400 text-neutral-500 hover:border-neutral-950 hover:text-neutral-950">
+              <button onClick={() => setDraft(addChild(draft, n.id))} aria-label={`Add under ${n.name}`} title="Add a label under this one" className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-neutral-400 text-neutral-500 hover:border-neutral-950 hover:text-neutral-950">
                 <Plus className="size-4" />
               </button>
               {depth > 0 ? (
-                <button onClick={() => setDraft(removeNode(draft, n.id))} aria-label={`Remove ${n.name}`} title="Remove (and everything under it)" className="flex size-8 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-red-600">
+                <button onClick={() => setDraft(removeNode(draft, n.id))} aria-label={`Remove ${n.name}`} title="Remove (and everything under it)" className="flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-red-600">
                   <Trash2 className="size-4" />
                 </button>
               ) : (
-                <span className="size-8" />
+                <span className="size-8 shrink-0" />
               )}
             </div>
             {picking === n.id && (
-              <div className="flex gap-1.5 py-1" style={{ paddingLeft: depth * 22 + (depth > 0 ? 20 : 0) }}>
+              <div className="flex flex-wrap gap-2 py-1" style={{ paddingInlineStart: `min(${depth * 22 + (depth > 0 ? 20 : 0)}px, 25%)` }}>
                 {palette.map((c) => (
                   <button
                     key={c}
@@ -67,10 +68,10 @@ export function LabelEditor({ tree, onSave, onClose }: { tree: LabelNode; onSave
           </div>
         ))}
       </div>
-      <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4">
-        <button onClick={() => setDraft(defaultTree)} className="text-sm text-neutral-500 hover:text-neutral-950">Reset to default</button>
-        <div className="flex items-center gap-2">
-          <span className="mr-2 text-xs text-neutral-400">{nodes.length} labels</span>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-4">
+        <button onClick={() => setDraft(defaultTree)} className="min-h-9 text-sm text-neutral-500 hover:text-neutral-950">Reset to default</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-neutral-400 sm:mr-2">{nodes.length} labels</span>
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
           <Button
             size="sm"

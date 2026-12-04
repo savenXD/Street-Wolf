@@ -211,34 +211,36 @@ function Sheet({ s, clock, running }: { s: number; clock: RefObject<number>; run
 
   return (
     <div className="mt-5 flex flex-col overflow-hidden rounded-2xl border border-neutral-300 bg-white">
-      <div className="relative overflow-hidden" style={{ height: 72 + ROWS_SHOWN * ROW_H }}>
-        <div className="absolute inset-x-0 top-0 z-10 bg-white" style={{ width: ROW_W }}>
-          <div className="flex">
-            <div className={head} style={{ width: 48 }} />
-            {COLS.map((c, i) => (
-              <div key={c.label} className={head} style={{ width: c.w }}>{letter(i)}</div>
-            ))}
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Sample lead sheet">
+        <div className="relative overflow-hidden" style={{ width: ROW_W, height: 72 + ROWS_SHOWN * ROW_H }}>
+          <div className="absolute inset-x-0 top-0 z-10 bg-white">
+            <div className="flex">
+              <div className={head} style={{ width: 48 }} />
+              {COLS.map((c, i) => (
+                <div key={c.label} className={head} style={{ width: c.w }}>{letter(i)}</div>
+              ))}
+            </div>
+            <div className="flex">
+              <div className="h-10 shrink-0 border-b border-r border-neutral-200 bg-white" style={{ width: 48 }} />
+              {COLS.map((c, i) => (
+                <div key={c.label} className="flex h-10 shrink-0 items-center gap-1 border-b border-r border-neutral-200 bg-white px-3 text-sm font-semibold" style={{ width: c.w }}>
+                  {i > 0 && <GripVertical className="-ml-1.5 size-3.5 shrink-0 text-neutral-300" />}
+                  <span className="truncate">{c.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="flex">
-            <div className="h-10 shrink-0 border-b border-r border-neutral-200 bg-white" style={{ width: 48 }} />
-            {COLS.map((c, i) => (
-              <div key={c.label} className="flex h-10 shrink-0 items-center gap-1 border-b border-r border-neutral-200 bg-white px-3 text-sm font-semibold" style={{ width: c.w }}>
-                {i > 0 && <GripVertical className="-ml-1.5 size-3.5 shrink-0 text-neutral-300" />}
-                <span className="truncate">{c.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="absolute inset-x-0 top-[72px] bottom-0 overflow-hidden">
-          <div ref={layer} className="will-change-transform">
-            {rows.map((k) => {
-              const st = leadState(k - BASE, t);
-              return <SheetRow key={k} k={k} appeared={st.appeared} label={st.label} />;
-            })}
+          <div className="absolute inset-x-0 top-[72px] bottom-0 overflow-hidden">
+            <div ref={layer} className="will-change-transform">
+              {rows.map((k) => {
+                const st = leadState(k - BASE, t);
+                return <SheetRow key={k} k={k} appeared={st.appeared} label={st.label} />;
+              })}
+            </div>
           </div>
         </div>
       </div>
-      <div className="flex h-8 items-center justify-between border-t border-neutral-200 bg-neutral-50 px-3 text-xs text-neutral-500">
+      <div className="flex h-8 items-center justify-between gap-2 border-t border-neutral-200 bg-neutral-50 px-3 text-xs text-neutral-500">
         <span className="truncate">cafes in Pune · coffee shops in Pune</span>
         <span className="shrink-0 tabular-nums">{n0(leadsAt(t))} rows · {COLS.length - 1} columns</span>
       </div>
@@ -315,18 +317,18 @@ function Phone({ s }: { s: number }) {
   const list = recentChats(t).map((m) => ({ m, st: leadState(m, t) }));
 
   return (
-    <div className="w-[262px] overflow-hidden rounded-[2.3rem] border-[6px] border-neutral-900 bg-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)]">
-      <div className="flex items-center justify-between px-6 pt-2.5 text-[11px] font-semibold">
+    <div className="mx-auto w-full max-w-[262px] overflow-hidden rounded-[2.3rem] border-[6px] border-neutral-900 bg-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+      <div className="flex items-center justify-between px-4 pt-2.5 text-[11px] font-semibold sm:px-6">
         <span className="tabular-nums">{clockAt(t)}</span>
         <span className="h-4 w-16 rounded-full bg-neutral-900" />
         <span>5G</span>
       </div>
-      <div className="flex items-center justify-between px-4 pt-3 pb-1.5">
-        <span className="flex items-center gap-1.5 text-[21px] font-bold tracking-tight text-[#128c7e]">
+      <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1.5 sm:px-4">
+        <span className="flex items-center gap-1.5 text-lg font-bold tracking-tight text-[#128c7e] lg:text-[21px]">
           <BrandIcon name="whatsapp" colored className="size-[22px]" />
           WhatsApp
         </span>
-        <span className="flex items-center gap-3.5 text-neutral-700">
+        <span className="flex items-center gap-2 text-neutral-700 lg:gap-3.5">
           <Camera className="size-4" />
           <Search className="size-4" />
           <MoreVertical className="size-4" />
@@ -394,7 +396,7 @@ function Toasts({ t }: { t: number }) {
     if (outcome(m) === "converted" && t >= at && t < at + LIFE) live.push({ m, at });
   }
   return (
-    <div className="pointer-events-none absolute top-3 left-3 z-30 flex w-[280px] flex-col gap-2 sm:left-6">
+    <div className="pointer-events-none absolute inset-x-2 top-3 z-30 mx-auto flex max-w-[280px] flex-col gap-2 md:right-auto md:left-6 md:w-[280px]">
       <AnimatePresence mode="popLayout" initial={false}>
         {live.map(({ m }) => (
           <motion.div
@@ -489,7 +491,7 @@ export function HeroDemo() {
       </div>
 
       <div className="relative">
-        <header className="flex h-12 items-center justify-between border-b border-neutral-200 px-6">
+        <header className="flex h-12 items-center justify-between border-b border-neutral-200 px-3 sm:px-6">
           <span className="font-brand text-2xl font-bold tracking-[-0.04em]">Street Wolf</span>
           <span className="flex items-center gap-3 text-neutral-500">
             <Bell className="size-[18px]" />
@@ -497,54 +499,55 @@ export function HeroDemo() {
           </span>
         </header>
 
-        <div className="px-6 pb-5">
-          <nav className="mt-4 flex items-center gap-1.5 text-sm text-neutral-500">
-            <BrandIcon name="googlemaps" colored className="size-4" /> Google Maps
-            <ChevronRight className="size-3.5" /> Cafes <ChevronRight className="size-3.5" />
-            <span className="font-medium text-neutral-950">Pune</span>
-          </nav>
-          <div className="mt-3 flex flex-wrap items-baseline gap-x-8 gap-y-2">
-            <h3 className="font-brand text-3xl font-bold tracking-[-0.04em]">
-              Cafes <span className="text-neutral-400">in</span> Pune
-            </h3>
-            <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm text-neutral-500">
-              <Stat label="Leads" value={n0(leads)} />
-              <Stat label="Outreached" value={n0(outreached)} />
-              <Stat label="Replies" value={n0(replies)} />
-              <Stat label="Revenue" value={rupees(revenue)} tone="text-emerald-600" />
-            </dl>
-          </div>
-
-          <div className="mt-4 flex items-center gap-x-6 rounded-2xl border border-neutral-200 p-3.5">
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex h-8 items-center gap-2 rounded-full bg-neutral-950 px-3.5 text-sm font-medium text-white opacity-40">
-                <Play className="size-4" /> Start
-              </span>
-              <span className="inline-flex h-8 items-center gap-2 rounded-full border border-neutral-300 px-3.5 text-sm font-medium">
-                <Square className="size-4" /> Stop
-              </span>
+        <div className="grid gap-5 px-3 pb-5 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(220px,34%)] md:items-start lg:grid-cols-[minmax(0,1fr)_262px]">
+          <div className="min-w-0">
+            <nav className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-neutral-500">
+              <BrandIcon name="googlemaps" colored className="size-4" /> Google Maps
+              <ChevronRight className="size-3.5" /> Cafes <ChevronRight className="size-3.5" />
+              <span className="font-medium text-neutral-950">Pune</span>
+            </nav>
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-8 gap-y-2">
+              <h3 className="font-brand text-2xl font-bold tracking-[-0.04em] sm:text-3xl">
+                Cafes <span className="text-neutral-400">in</span> Pune
+              </h3>
+              <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm text-neutral-500">
+                <Stat label="Leads" value={n0(leads)} />
+                <Stat label="Outreached" value={n0(outreached)} />
+                <Stat label="Replies" value={n0(replies)} />
+                <Stat label="Revenue" value={rupees(revenue)} tone="text-emerald-600" />
+              </dl>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                <span className="flex items-center gap-2 font-medium">
-                  <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
-                  Scraping, results appear live
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-neutral-200 p-3">
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex h-8 items-center gap-2 rounded-full bg-neutral-950 px-3.5 text-sm font-medium text-white opacity-40">
+                  <Play className="size-4" /> Start
                 </span>
-                <span className="tabular-nums text-neutral-500">{n0(leads)} leads · 2 queries</span>
+                <span className="inline-flex h-8 items-center gap-2 rounded-full border border-neutral-300 px-3.5 text-sm font-medium">
+                  <Square className="size-4" /> Stop
+                </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
-                <div className="h-full rounded-full bg-neutral-950 transition-[width] duration-700 ease-out" style={{ width: `${(leads / BAR_TARGET) * 100}%` }} />
+              <div className="min-w-0 flex-1 basis-full sm:basis-56">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+                  <span className="flex items-center gap-2 font-medium">
+                    <span className="size-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+                    Scraping, results appear live
+                  </span>
+                  <span className="tabular-nums text-neutral-500">{n0(leads)} leads · 2 queries</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
+                  <div className="h-full rounded-full bg-neutral-950 transition-[width] duration-700 ease-out" style={{ width: `${(leads / BAR_TARGET) * 100}%` }} />
+                </div>
               </div>
             </div>
+
+            <Sheet s={s} clock={clock} running={inView} />
           </div>
 
-          <Sheet s={s} clock={clock} running={inView} />
-        </div>
-
-        <Toasts t={t} />
-
-        <div className="absolute top-[88px] right-3 z-20 sm:right-6">
-          <Phone s={s} />
+          <div className="relative md:static md:pt-5">
+            <Phone s={s} />
+            <Toasts t={t} />
+          </div>
         </div>
       </div>
     </div>

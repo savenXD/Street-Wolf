@@ -12,12 +12,12 @@ async function Body({ searchParams }: Pick<PageProps<"/auth/confirm">, "searchPa
 
 export default function ConfirmPage({ searchParams }: PageProps<"/auth/confirm">) {
   return (
-    <main className="flex min-h-screen flex-col bg-white">
+    <main className="flex min-h-dvh flex-col bg-white">
       <div className="px-4 py-5 sm:px-6">
         <Logo />
       </div>
-      <div className="flex flex-1 items-center justify-center px-4 pb-24">
-        <div className="w-full max-w-sm">
+      <div className="flex flex-1 items-center justify-center px-4 pb-8 pt-4 sm:pb-24 sm:pt-0">
+        <div className="w-full min-w-0 max-w-sm">
           <Suspense>
             <Body searchParams={searchParams} />
           </Suspense>

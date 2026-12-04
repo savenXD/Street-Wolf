@@ -87,7 +87,7 @@ function Word({ children, delay }: { children: ReactNode; delay: number }) {
 export function HeroTitle() {
   const [a, b, c] = useRotatingLogos();
   return (
-    <h1 className="mx-auto max-w-6xl text-center text-[2.8rem] leading-[1.06] font-semibold tracking-tighter text-balance sm:text-7xl lg:text-[5rem]">
+    <h1 className="mx-auto max-w-6xl text-center text-[clamp(1.75rem,8vw,2.8rem)] leading-[1.06] font-semibold tracking-tighter text-balance sm:text-[clamp(2.8rem,8.5vw,4.5rem)] lg:text-[5rem]">
       <Word delay={0}>Automated</Word> <Tile id={a} delay={0.25} /> <Word delay={0.1}>outreach</Word>
       <br />
       <Word delay={0.2}>across</Word> <Tile id={b} delay={0.4} /> <Word delay={0.3}>all</Word> <Tile id={c} delay={0.55} />{" "}

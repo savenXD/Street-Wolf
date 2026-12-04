@@ -21,7 +21,7 @@ export function TeamDetail({ id }: { id: string }) {
 
 function Missing() {
   return (
-    <div className="px-6 py-10">
+    <div className="px-4 py-10 sm:px-6">
       <Link href="/dashboard" className="text-sm text-neutral-500 hover:text-neutral-950">← Back to dashboard</Link>
       <p className="mt-6 text-neutral-500">Campaign not found.</p>
     </div>
@@ -42,7 +42,7 @@ function MemberControls({ campaign, userId, role, name }: { campaign: Campaign; 
   return (
     <>
       {mine === "owner" && !leaving ? (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button className={btn} onClick={() => setMemberRole(campaign.id, userId, role === "Admin" ? "member" : "admin")}>{role === "Admin" ? "Make member" : "Make admin"}</button>
           {removeBtn}
         </div>
@@ -81,9 +81,9 @@ function Detail({ campaign }: { campaign: Campaign }) {
   const { ask, dialog } = useConfirmDelete();
 
   return (
-    <div className="w-full px-6 pb-10">
-      <Link href="/dashboard" className="mt-6 inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950">
-        <ArrowLeft className="size-4" /> {campaign.name}
+    <div className="w-full px-4 pb-10 sm:px-6">
+      <Link href="/dashboard" className="mt-6 inline-flex max-w-full items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950">
+        <ArrowLeft className="size-4 shrink-0" /> <span className="min-w-0 wrap-anywhere">{campaign.name}</span>
       </Link>
       <h1 className="mt-4 font-brand text-4xl font-bold tracking-[-0.04em] sm:text-6xl">Team</h1>
       <p className="mt-2 text-neutral-500">{members.length} {members.length === 1 ? "person" : "people"} on this campaign</p>
@@ -98,18 +98,18 @@ function Detail({ campaign }: { campaign: Campaign }) {
         {members.map((m) => {
           const st = memberStats(campaign, m.userId);
           return (
-          <section key={m.label} className="space-y-4 rounded-3xl border border-neutral-200 p-6" style={{ borderTopColor: m.color, borderTopWidth: 4 }}>
-            <div className="flex items-center gap-4">
-              <span className="relative">
+          <section key={m.label} className="space-y-4 rounded-3xl border border-neutral-200 p-3 sm:p-6" style={{ borderTopColor: m.color, borderTopWidth: 4 }}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <span className="relative shrink-0">
                 <Avatar
                   name={m.label}
                   src={m.src}
-                  className={cn("size-14 text-lg ring-2", !m.src && "bg-neutral-500")}
+                  className={cn("size-10 text-base ring-2 sm:size-14 sm:text-lg", !m.src && "bg-neutral-500")}
                   style={{ "--tw-ring-color": m.color } as React.CSSProperties}
                 />
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-brand text-2xl font-bold tracking-[-0.03em]">{m.label}</p>
+              <div className="min-w-0 flex-1 basis-28">
+                <p className="font-brand text-xl font-bold tracking-[-0.03em] wrap-anywhere sm:text-2xl">{m.label}</p>
                 <p className="text-sm text-neutral-500">{m.role} · {m.status}</p>
               </div>
               {m.userId && <MemberControls campaign={campaign} userId={m.userId} role={m.role} name={m.label} />}
@@ -126,7 +126,7 @@ function Detail({ campaign }: { campaign: Campaign }) {
         })}
       </div>
       {campaign.myRole === "owner" && (
-        <div className="mt-10 flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 p-5">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 p-4 sm:flex-nowrap sm:p-5">
           <div>
             <p className="text-sm font-medium">Delete this campaign</p>
             <p className="text-sm text-neutral-500">Removes its domains, places and every lead for everyone on the team. This can&apos;t be undone.</p>

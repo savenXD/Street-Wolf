@@ -11,7 +11,7 @@ export function NameStep({ name, setName, onEnter }: { name: string; setName: (v
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && onEnter()}
-        className="mt-10 h-14 rounded-2xl text-lg"
+        className="mt-6 h-12 rounded-2xl text-base sm:mt-10 sm:h-14 sm:text-lg"
       />
     </>
   );

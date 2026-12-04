@@ -25,8 +25,8 @@ export function Confirm({ token }: { token: string }) {
     return (
       <>
         <h1 className="text-3xl font-semibold tracking-tight">Link didn&apos;t work</h1>
-        <p className="mt-2 text-neutral-500">{error}</p>
-        <Link href="/signup" className="mt-6 inline-block text-sm underline">Get a new sign-in link</Link>
+        <p className="mt-2 wrap-anywhere text-neutral-500">{error}</p>
+        <Link href="/signup" className="mt-4 inline-flex min-h-11 items-center text-sm underline">Get a new sign-in link</Link>
       </>
     );
   }

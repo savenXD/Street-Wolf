@@ -42,7 +42,7 @@ export function CodeBlock({ title, lines }: { title: string; lines: string[] }) 
   const [copied, setCopied] = useState(false);
   return (
     <div className="overflow-hidden rounded-xl border border-neutral-200">
-      <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs text-neutral-500">
+      <div className="flex items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs text-neutral-500">
         {title}
         <button
           onClick={() => {
@@ -50,7 +50,7 @@ export function CodeBlock({ title, lines }: { title: string; lines: string[] }) 
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
-          className="flex items-center gap-1 hover:text-neutral-950"
+          className="flex shrink-0 items-center gap-1 hover:text-neutral-950"
         >
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? "Copied" : "Copy"}
         </button>
@@ -71,20 +71,22 @@ export function CodeBlock({ title, lines }: { title: string; lines: string[] }) 
 export function ScraperStatus() {
   const { status } = useScraperStatus();
   const connected = status === "connected";
+  const label = status === "checking" ? "Checking scraper…" : connected ? "Scraper connected" : "Scraper not connected";
 
   return (
     <div
+      title={label}
       className={cn(
-        "inline-flex w-fit max-w-full items-center gap-2 rounded-full border py-1 pl-2.5 text-xs font-medium",
-        status === "offline" ? "pr-1" : "pr-3",
+        "inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border px-2 py-1 text-xs font-medium sm:gap-2 sm:pl-2.5",
+        status === "offline" ? "pr-1" : "min-h-8 sm:min-h-0 sm:pr-3",
         connected ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-neutral-200 bg-neutral-50 text-neutral-700",
       )}
     >
       <span className={cn("size-1.5 shrink-0 rounded-full", status === "checking" ? "animate-pulse bg-neutral-300" : connected ? "bg-emerald-500" : "bg-amber-400")} />
-      <span>{status === "checking" ? "Checking scraper…" : connected ? "Scraper connected" : "Scraper not connected"}</span>
+      <span className="sr-only sm:not-sr-only">{label}</span>
       {status === "offline" && (
-        <Link href="/dashboard/scraper-guide" className="inline-flex h-6 items-center gap-1 rounded-full bg-neutral-950 px-2.5 text-xs font-medium text-white hover:bg-neutral-800">
-          <BookOpen className="size-3" /> Guide
+        <Link href="/dashboard/scraper-guide" className="inline-flex h-7 items-center gap-1 rounded-full bg-neutral-950 px-2 text-xs font-medium text-white hover:bg-neutral-800 sm:h-6 sm:px-2.5">
+          <BookOpen className="size-3" /> <span className="sr-only sm:not-sr-only">Guide</span>
         </Link>
       )}
     </div>

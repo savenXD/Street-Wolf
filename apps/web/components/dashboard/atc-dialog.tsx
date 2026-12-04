@@ -44,7 +44,7 @@ export function AtcDialog({ name, value, onSave, onClose }: { name: string; valu
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-neutral-950/40" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label="Asked to callback" className="relative flex max-h-[92dvh] w-full max-w-sm flex-col overflow-hidden rounded-t-3xl border border-neutral-200 bg-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-start justify-between gap-3 px-5 pt-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
           <div className="min-w-0">
             <p className="text-[11px] font-medium tracking-widest text-neutral-400 uppercase">Asked to callback</p>
             <h2 className="mt-0.5 truncate text-lg font-semibold tracking-tight">{name || "Lead"}</h2>
@@ -54,7 +54,7 @@ export function AtcDialog({ name, value, onSave, onClose }: { name: string; valu
           </button>
         </div>
 
-        <div className="overflow-y-auto px-4 pt-4">
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pt-4">
           <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3">
             <div className="flex items-center justify-between">
               <button type="button" onClick={() => step(-1)} aria-label="Previous month" className="flex size-9 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-200/60 active:bg-neutral-200">
@@ -77,7 +77,7 @@ export function AtcDialog({ name, value, onSave, onClose }: { name: string; valu
                     onClick={() => setDate(iso === date ? "" : iso)}
                     aria-pressed={iso === date}
                     className={cn(
-                      "mx-auto flex size-9 items-center justify-center rounded-full text-sm tabular-nums",
+                      "mx-auto flex size-9 max-w-full items-center justify-center rounded-full text-sm tabular-nums",
                       iso === date ? "bg-neutral-950 font-semibold text-white" : "text-neutral-800 hover:bg-neutral-200/60 active:bg-neutral-200",
                       iso === today && iso !== date && "ring-1 ring-neutral-400",
                     )}
@@ -102,7 +102,7 @@ export function AtcDialog({ name, value, onSave, onClose }: { name: string; valu
           />
         </div>
 
-        <div className="flex items-center gap-2 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {value ? (
             <Button variant="outline" size="sm" onClick={() => (onSave(""), onClose())}>Clear</Button>
           ) : null}

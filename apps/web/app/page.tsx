@@ -47,31 +47,30 @@ export default async function Landing() {
         {/* The drop-shadow lives on the wrapper because clip-path would cut it off the inner bar. */}
         <header className="sticky top-0 z-30 drop-shadow-[0_2px_0_rgba(0,0,0,0.08)]">
           <div className="bg-white/95 pb-2.5" style={zigzag}>
-          <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-8">
+            <nav aria-label="Main" className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
               <Logo />
-            </div>
-            <div className="flex items-center gap-2">
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex h-9 items-center gap-2 rounded-full bg-neutral-950 px-4 text-sm font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg"
-              >
-                <BrandIcon name="github" className="size-4" />
-                <span className="hidden sm:inline">GitHub</span>
-                {stars !== null && (
-                  <span className="flex items-center gap-1 border-l border-white/25 pl-2 text-neutral-300">
-                    <Star className="size-3 transition-transform group-hover:rotate-72 group-hover:fill-current" />
-                    {stars.toLocaleString()}
-                  </span>
-                )}
-              </a>
-              <ButtonLink href="/dashboard" size="sm" className="bg-neutral-100 text-neutral-950 hover:bg-neutral-200">
-                Try for free
-              </ButtonLink>
-            </div>
-          </nav>
+              <div className="flex items-center gap-2">
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Street Wolf on GitHub"
+                  className="group inline-flex h-10 items-center gap-2 rounded-full bg-neutral-950 px-3 text-sm font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-lg sm:h-9 sm:px-4"
+                >
+                  <BrandIcon name="github" className="size-4" />
+                  <span className="hidden sm:inline">GitHub</span>
+                  {stars !== null && (
+                    <span className="hidden items-center gap-1 border-l border-white/25 pl-2 text-neutral-300 min-[360px]:flex">
+                      <Star className="size-3 transition-transform group-hover:rotate-72 group-hover:fill-current" />
+                      {stars.toLocaleString()}
+                    </span>
+                  )}
+                </a>
+                <ButtonLink href="/dashboard" size="sm" className="h-10 bg-neutral-100 text-neutral-950 hover:bg-neutral-200 sm:h-9">
+                  Try for free
+                </ButtonLink>
+              </div>
+            </nav>
           </div>
         </header>
 
@@ -141,7 +140,7 @@ export default async function Landing() {
         <footer className="relative overflow-hidden border-t border-neutral-100 bg-neutral-50">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-10 text-sm text-neutral-500 sm:px-6">
             <Logo />
-            <div className="flex flex-wrap items-center gap-5">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <a href="#features" className="hover:text-neutral-950">Features</a>
               <Link href="/google-maps-scraper" className="hover:text-neutral-950">Google Maps scraper</Link>
               <Link href="/run-locally" className="hover:text-neutral-950">Run locally</Link>

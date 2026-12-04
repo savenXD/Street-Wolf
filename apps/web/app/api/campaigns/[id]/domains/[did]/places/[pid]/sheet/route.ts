@@ -2,9 +2,9 @@ import { z } from "zod";
 import { cellKey } from "@/lib/server/schemas";
 import { col } from "@street-wolf/db";
 import { requireRole } from "@/lib/server/access";
-import { api, body, notFound, ok } from "@/lib/server/http";
+import { api, body, HttpError, notFound, ok } from "@/lib/server/http";
 import { rateLimit } from "@/lib/server/ratelimit";
-import { applyChanges, MAX_ROW, readSheet } from "@/lib/server/sheets";
+import { applyChanges, MAX_ROW, readOutreachPage, readSheet } from "@/lib/server/sheets";
 import { nonOutreachIds } from "@street-wolf/core/outreach";
 import { requireBrowserUser } from "@/lib/server/session";
 import { validTz } from "@/lib/server/workspace";
@@ -25,6 +25,14 @@ export const GET = api<P>(async (req, { id, did, pid }) => {
   await requireRole(id, user._id);
   const p = await place(id, did, pid);
   const cursor = Date.now(); // taken before the read, so anything written while we read shows up in the first live sync
+  const query = req.nextUrl.searchParams;
+  if (query.get("outreach") === "1") {
+    const after = z.coerce.number().int().min(-1).max(MAX_ROW).safeParse(query.get("after") ?? "-1");
+    if (!after.success) throw new HttpError(400, "Invalid outreach page", "invalid_page");
+    const search = (query.get("q") ?? "").trim().slice(0, 500);
+    const page = await readOutreachPage(pid, after.data, search, query.get("todo") === "1");
+    return ok({ ...page, stats: p.stats, cursor });
+  }
   const campaign = await (await col("campaigns")).findOne({ _id: id }, { projection: { labelTree: 1 } });
   const { rows, labels, counts, complete } = await readSheet(pid, nonOutreachIds(campaign?.labelTree));
   // The rows are the truth. If the counters drifted (a save that died halfway, an old bug), opening the sheet repairs them.

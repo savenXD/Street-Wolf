@@ -25,23 +25,27 @@ export const GET = api<P>(async (req, { id, did, pid }) => {
   const now = Date.now();
   const q = req.nextUrl.searchParams;
   const since = Math.max(0, Number(q.get("since")) || 0);
+  const through = q.get("through");
+  const throughRow = through === null ? null : Number(through);
+  const limited = throughRow !== null && Number.isInteger(throughRow) && throughRow >= -1;
+  const limit = limited ? 20 : PAGE;
   const afterRow = q.get("afterRow") === null ? null : Number(q.get("afterRow"));
   await reapStaleJobs({ placeId: pid });
   const job = await (await col("jobs")).find({ campaignId: id, placeId: pid }).sort({ createdAt: -1 }).limit(1).next();
   const when = new Date(since);
   const changed = await (await col("leads"))
     .find(
-      { placeId: pid, campaignId: id, ...(afterRow !== null && Number.isFinite(afterRow) ? { $or: [{ updatedAt: { $gt: when } }, { updatedAt: when, row: { $gt: afterRow } }] } : { updatedAt: { $gte: when } }) },
+      { placeId: pid, campaignId: id, ...(limited && { row: { $lte: throughRow } }), ...(afterRow !== null && Number.isFinite(afterRow) ? { $or: [{ updatedAt: { $gt: when } }, { updatedAt: when, row: { $gt: afterRow } }] } : { updatedAt: { $gte: when } }) },
       { projection: { row: 1, cells: 1, label: 1, updatedAt: 1 } },
     )
     .sort({ updatedAt: 1, row: 1 })
-    .limit(PAGE)
+    .limit(limit)
     .toArray();
   const last = changed[changed.length - 1];
   return ok({
     job: job && { id: job._id, status: job.status, progress: job.progress, leadsFound: job.leadsFound, error: job.error, at: job.createdAt.getTime() },
     rows: changed.map((l) => ({ row: l.row, cells: l.cells ?? {}, label: l.label ?? null })),
-    more: changed.length === PAGE,
+    more: changed.length === limit,
     cursor: last ? { at: last.updatedAt.getTime(), row: last.row } : null,
     now,
     stats: place.stats,

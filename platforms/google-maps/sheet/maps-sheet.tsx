@@ -6,7 +6,7 @@ import { AnimatePresence } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AtcDialog, CallSummaryDialog, CsvImport, type ImportMode, type ImportRecord, LabelChip, LabelEditor, LabelGraph } from "@/kit/sheet";
 import { type Campaign, type City, type Domain, useWorkspace } from "@/kit/store";
-import { BrandIcon, Button, cn, Dialog, LoadBar } from "@/kit/ui";
+import { BrandIcon, Button, ButtonLink, cn, Dialog, LoadBar } from "@/kit/ui";
 import { defaultTree, labelById, layout } from "@street-wolf/core/labels";
 import { ATC_KEY, fieldByKey, SUMMARY_KEY, sheetKeys, type ScrapeConfig } from "../fields";
 import { previewSummary } from "@street-wolf/core/call-summary";
@@ -50,7 +50,7 @@ export function MapsSheet({ id, domainId, cityId }: { id: string; domainId: stri
   if (!ready) return <LoadBar />;
   if (!campaign || !domain || !city) {
     return (
-      <div className="px-6 py-10">
+      <div className="px-4 py-10 sm:px-6">
         <Link href={`/dashboard/maps/${id}`} className="text-sm text-neutral-500 hover:text-neutral-950">← Back to Google Maps</Link>
         <p className="mt-6 text-neutral-500">This sheet no longer exists.</p>
       </div>
@@ -59,17 +59,17 @@ export function MapsSheet({ id, domainId, cityId }: { id: string; domainId: stri
   // The page frame is real from the first moment; only the leads are placeholders until they arrive.
   if (account && !city.loaded) {
     return (
-      <div className="flex w-full flex-1 flex-col px-6 pb-6">
+      <div className="flex w-full min-w-0 flex-1 flex-col px-4 pb-6 sm:px-6">
         <nav className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-neutral-500">
           <Link href={`/dashboard/maps/${id}`} className="flex items-center gap-1.5 hover:text-neutral-950">
             <BrandIcon name="googlemaps" colored className="size-4" /> Google Maps
           </Link>
-          <ChevronRight className="size-3.5" />
-          <span>{domain.name}</span>
-          <ChevronRight className="size-3.5" />
-          <span className="font-medium text-neutral-950">{city.name}</span>
+          <ChevronRight className="size-3.5 shrink-0" />
+          <span className="min-w-0 wrap-anywhere">{domain.name}</span>
+          <ChevronRight className="size-3.5 shrink-0" />
+          <span className="min-w-0 wrap-anywhere font-medium text-neutral-950">{city.name}</span>
         </nav>
-        <h1 className="mt-4 font-brand text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+        <h1 className="mt-4 min-w-0 wrap-anywhere font-brand text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
           {domain.name} <span className="text-neutral-400">in</span> {city.name}
         </h1>
         <LoadBar />
@@ -84,6 +84,7 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
   const [editingLabels, setEditingLabels] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobilePath = `/m/${id}/${domainId}/${cityId}`;
   const [summaryRow, setSummaryRow] = useState<number | null>(null);
   const [atcRow, setAtcRow] = useState<number | null>(null);
   const [setupKey, setSetupKey] = useState(0);
@@ -480,23 +481,23 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
   const head = "h-8 border-b border-r border-neutral-200 bg-neutral-50 text-xs font-medium text-neutral-400 select-none";
 
   return (
-    <div className="flex w-full flex-1 flex-col px-6 pb-6">
+    <div className="flex w-full min-w-0 flex-1 flex-col px-4 pb-6 sm:px-6">
       <nav className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-neutral-500">
         <Link href={`/dashboard/maps/${id}`} className="flex items-center gap-1.5 hover:text-neutral-950">
           <BrandIcon name="googlemaps" colored className="size-4" /> Google Maps
         </Link>
-        <ChevronRight className="size-3.5" />
-        <span>{domain.name}</span>
-        <ChevronRight className="size-3.5" />
-        <span className="font-medium text-neutral-950">{city.name}</span>
+        <ChevronRight className="size-3.5 shrink-0" />
+        <span className="min-w-0 wrap-anywhere">{domain.name}</span>
+        <ChevronRight className="size-3.5 shrink-0" />
+        <span className="min-w-0 wrap-anywhere font-medium text-neutral-950">{city.name}</span>
       </nav>
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-          <h1 className="font-brand text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-8 gap-y-2">
+          <h1 className="min-w-0 wrap-anywhere font-brand text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
             {domain.name} <span className="text-neutral-400">in</span> {city.name}
           </h1>
-          <dl className="flex items-baseline gap-5 text-sm text-neutral-500">
+          <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm text-neutral-500">
             <div className="flex items-baseline gap-1.5">
               <dt>Leads</dt>
               <dd className="font-brand text-xl font-bold tracking-[-0.03em] tabular-nums text-neutral-950">{leadCount}</dd>
@@ -507,7 +508,7 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
             </div>
           </dl>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileInput}
             type="file"
@@ -527,7 +528,10 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
           <Button variant="outline" size="sm" disabled={leadCount === 0 && Object.keys(labels).length === 0} onClick={exportCsv}>
             <Download className="size-4" /> Export CSV
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setMobileOpen(true)}>
+          <ButtonLink href={mobilePath} variant="outline" size="sm" className="sm:hidden">
+            <Smartphone className="size-4" /> Mobile Outreach
+          </ButtonLink>
+          <Button variant="outline" size="sm" className="hidden sm:inline-flex" onClick={() => setMobileOpen(true)}>
             <Smartphone className="size-4" /> Mobile Outreach
           </Button>
           <Button variant="outline" size="sm" onClick={() => setEditingLabels(true)}>
@@ -542,8 +546,8 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
       {cfg && <ScrapeBar id={id} domainId={domainId} cityId={cityId} queries={cfg.queries.length} resetKey={setupKey} />}
 
       {/* Spreadsheet */}
-      <div className="mt-5 flex h-[calc(100dvh-17rem)] min-h-96 flex-none flex-col overflow-hidden rounded-2xl border border-neutral-300 bg-white">
-        <div ref={grid} tabIndex={0} onPointerDownCapture={() => (keyNav.current = false)} onKeyDown={onKeyDown} onCopy={onCopy} onCut={onCut} onPaste={onPaste} className="relative flex-1 overflow-auto outline-none">
+      <div className="mt-5 flex h-[60dvh] min-h-64 min-w-0 flex-none sm:h-[calc(100dvh-17rem)] sm:min-h-96 flex-col overflow-hidden rounded-2xl border border-neutral-300 bg-white">
+        <div ref={grid} tabIndex={0} onPointerDownCapture={() => (keyNav.current = false)} onKeyDown={onKeyDown} onCopy={onCopy} onCut={onCut} onPaste={onPaste} className="relative min-w-0 flex-1 overflow-auto outline-none">
           <table className="table-fixed border-separate border-spacing-0 text-sm" style={{ width: tableW }}>
             <colgroup>
               <col style={{ width: ROW_NUM_W }} />
@@ -636,7 +640,7 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
                         onMouseDown={(e) => {
                           if (isEditing) return;
                           if (editRef.current) finishEdit(true);
-                          grid.current?.focus();
+                          grid.current?.focus({ preventScroll: true });
                           if (e.shiftKey) setSel({ a: sel.a, f: [r, i] });
                           else setSel({ a: [r, i], f: [r, i] });
                           dragging.current = !e.shiftKey;
@@ -652,7 +656,7 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
                         }}
                         onDoubleClick={() => i > 0 && startEdit(r, i)}
                         className={cn(
-                          "h-9 cursor-cell select-none overflow-hidden text-ellipsis whitespace-nowrap border-b border-r border-neutral-100 px-3",
+                          "h-9 cursor-cell touch-manipulation select-none overflow-hidden text-ellipsis whitespace-nowrap border-b border-r border-neutral-100 px-3",
                           inRange && !isActive && "bg-emerald-50",
                           isActive && "outline outline-2 -outline-offset-2 outline-emerald-600",
                           isEditing && "bg-white p-0",
@@ -683,7 +687,7 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
                                 grid.current?.focus();
                               }
                             }}
-                            className="h-full w-full bg-white px-3 text-sm outline outline-2 -outline-offset-2 outline-emerald-600"
+                            className="h-full w-full bg-white px-3 text-base outline sm:text-sm outline-2 -outline-offset-2 outline-emerald-600"
                           />
                         ) : i === 0 ? (
                           <LabelChip tree={tree} id={labels[r]} />
@@ -756,7 +760,7 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
         />
       )}
 
-      <MobileLink open={mobileOpen} onClose={() => setMobileOpen(false)} path={`/m/${id}/${domainId}/${cityId}`} />
+      <MobileLink open={mobileOpen} onClose={() => setMobileOpen(false)} path={mobilePath} />
 
       {csv && (
         <CsvImport
@@ -777,7 +781,7 @@ function SheetView({ id, domainId, cityId, campaign, domain, city }: { id: strin
         <ul className="list-disc space-y-0.5 pl-5 text-sm">
           {dropAsk?.withData.map((k) => <li key={k}>{fieldByKey(k)?.label ?? k}</li>)}
         </ul>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button variant="outline" size="sm" onClick={keepColumns}>Keep the columns</Button>
           <Button size="sm" className="bg-red-600 hover:bg-red-700" onClick={() => { if (dropAsk) setScrape(id, domainId, cityId, dropAsk.config, dropAsk.dropped); setDropAsk(null); }}>Delete columns and data</Button>
         </div>

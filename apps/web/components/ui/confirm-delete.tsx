@@ -35,10 +35,10 @@ export function useConfirmDelete() {
         }}
       >
         <label className="block text-sm text-neutral-600">
-          To confirm, type <strong className="select-all rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-neutral-950">{phrase}</strong>
+          To confirm, type <strong className="select-all wrap-anywhere rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-neutral-950">{phrase}</strong>
         </label>
         <Input autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={phrase} autoComplete="off" spellCheck={false} className="mt-2" />
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button type="button" variant="outline" size="sm" onClick={close}>Cancel</Button>
           <Button type="submit" size="sm" disabled={!same(typed, phrase)} className="bg-red-600 hover:bg-red-700">Delete permanently</Button>
         </div>

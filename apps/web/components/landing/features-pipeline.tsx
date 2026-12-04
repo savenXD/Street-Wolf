@@ -3,8 +3,9 @@
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDown } from "lucide-react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { BrandIcon, type BrandName } from "@/components/brand-icon";
 import { BrandGlyph, tileStyles } from "@/components/landing/brand-tile";
 
@@ -57,14 +58,14 @@ function Hub({ run }: { run: boolean }) {
   const rows = [n, n - 1, n - 2, n - 3].map((i) => ({ ...SAMPLE[i % SAMPLE.length], i }));
   const leads = 120 + n; // one card in, one lead on the counter
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-[3.5%] shadow-[0_24px_48px_-24px_rgba(0,0,0,0.25)] text-[clamp(8px,1.25vw,13px)]">
+    <div className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-[3.5%] text-xs shadow-[0_24px_48px_-24px_rgba(0,0,0,0.25)] md:text-[clamp(9px,1.25vw,13px)]">
       <div className="flex items-center justify-between">
         <span className="font-semibold">Cafes in Pune</span>
         <span className="text-neutral-500">
           Leads <b className="font-brand text-[1.4em] tracking-tight text-neutral-950 tabular-nums">{leads}</b>
         </span>
       </div>
-      <div className="mt-[3%] flex min-h-0 flex-1 flex-col gap-[4%] overflow-hidden">
+      <div className="relative mt-[3%] flex min-h-0 flex-1 flex-col gap-1 overflow-hidden md:gap-[4%]">
         <AnimatePresence initial={false} mode="popLayout">
           {rows.map((r) => (
             <motion.div
@@ -106,7 +107,7 @@ function Outreach({ run }: { run: boolean }) {
   }, [run]);
   const rows = [n, n - 1, n - 2].map((i) => ({ i, name: NAMES[i % NAMES.length], ch: CHANNELS[i % 3], replied: i % 3 === 0 }));
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-neutral-950 p-[5%] text-[clamp(8px,1.2vw,13px)] text-white shadow-[0_24px_48px_-24px_rgba(0,0,0,0.5)]">
+    <div className="flex h-full flex-col rounded-2xl bg-neutral-950 p-[5%] text-xs text-white shadow-[0_24px_48px_-24px_rgba(0,0,0,0.5)] md:text-[clamp(9px,1.2vw,13px)]">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-[0.5em] font-semibold">
           <span className="relative flex size-[0.6em]">
@@ -117,7 +118,7 @@ function Outreach({ run }: { run: boolean }) {
         </span>
         <b className="font-brand text-[1.4em] tracking-tight tabular-nums">{(40 + n).toLocaleString()}</b>
       </div>
-      <div className="mt-[5%] flex min-h-0 flex-1 flex-col gap-[4%] overflow-hidden">
+      <div className="relative mt-[5%] flex min-h-0 flex-1 flex-col gap-1 overflow-hidden md:gap-[4%]">
         <AnimatePresence initial={false} mode="popLayout">
           {rows.map((r) => (
             <motion.div
@@ -147,13 +148,15 @@ function Outreach({ run }: { run: boolean }) {
 /** The Ollama gate: leads that look like real buyers pass, the rest are stopped. Rings flash green or red as dots hit it. */
 function Filter() {
   return (
-    <div className="relative flex size-full flex-col items-center justify-center">
-      <span className="pl-ring-ok pointer-events-none absolute inset-0 rounded-[26%] border-2 border-emerald-500 opacity-0" />
-      <span className="pl-ring-bad pointer-events-none absolute inset-0 rounded-[26%] border-2 border-red-500 opacity-0" />
-      <span className="relative flex size-full items-center justify-center overflow-hidden rounded-[26%] border border-neutral-200 bg-white">
-        <BrandIcon name="ollama" className="size-[54%] text-neutral-950" />
+    <div className="relative flex size-full items-center justify-center gap-2">
+      <span className="relative size-10 shrink-0 md:size-full">
+        <span className="pl-ring-ok pointer-events-none absolute inset-0 rounded-[26%] border-2 border-emerald-500 opacity-0" />
+        <span className="pl-ring-bad pointer-events-none absolute inset-0 rounded-[26%] border-2 border-red-500 opacity-0" />
+        <span className="relative flex size-full items-center justify-center overflow-hidden rounded-[26%] border border-neutral-200 bg-white">
+          <BrandIcon name="ollama" className="size-[54%] text-neutral-950" />
+        </span>
       </span>
-      <span className="absolute top-full mt-2 whitespace-nowrap text-[clamp(9px,1.1vw,12px)] font-medium text-neutral-600">Local AI filter</span>
+      <span className="text-xs font-medium whitespace-nowrap text-neutral-600 md:absolute md:top-full md:mt-2 md:text-[clamp(9px,1.1vw,12px)]">Local AI filter</span>
     </div>
   );
 }
@@ -167,7 +170,7 @@ export function FeaturesPipeline() {
     const el = root.current;
     if (!el) return;
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    mm.add("(min-width: 48rem) and (prefers-reduced-motion: no-preference)", () => {
       const q = gsap.utils.selector(el);
       const curves = Array.from(el.querySelectorAll<SVGPathElement>(".pl-curve"));
       const out = el.querySelector<SVGPathElement>(".pl-out")!;
@@ -243,11 +246,11 @@ export function FeaturesPipeline() {
   return (
     <div
       ref={root}
-      className="relative mx-auto mt-14 w-full max-w-5xl"
-      style={{ aspectRatio: `1000 / ${H}` }}
+      className="relative mx-auto mt-10 flex w-full max-w-sm flex-col gap-3 md:mt-14 md:block md:aspect-[1000/560] md:max-w-5xl"
+      role="group"
       aria-label="Instagram, Reddit, X and Google Maps leads flow into one sheet, then into outreach"
     >
-      <svg viewBox={`0 0 1000 ${H}`} className="absolute inset-0 size-full" fill="none" aria-hidden>
+      <svg viewBox={`0 0 1000 ${H}`} className="absolute inset-0 hidden size-full md:block" fill="none" aria-hidden>
         {SOURCES.map((s) => (
           <path key={s.kind} d={path(s.x)} className="pl-curve" stroke="#d4d4d4" strokeWidth="2" strokeLinecap="round" />
         ))}
@@ -260,31 +263,43 @@ export function FeaturesPipeline() {
         ))}
       </svg>
 
-      {SOURCES.map((s) => (
-        <a
-          key={s.kind}
-          href={`#feature-${s.kind}`}
-          className="pl-tile absolute top-0 -translate-x-1/2 transition-transform duration-200 hover:-translate-y-1"
-          style={{ left: pctX(s.x), width: pctX(TILE) }}
-        >
-          <span className="flex aspect-square w-full items-center justify-center rounded-[22%] shadow-md" style={{ background: tileStyles[s.kind] }}>
-            <BrandGlyph kind={s.kind} className="size-[56%]" />
-          </span>
-          <span className="absolute left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-xs font-medium text-neutral-600 sm:block" style={{ top: "calc(100% + 6px)" }}>
-            {s.name}
-          </span>
-        </a>
-      ))}
+      <div className="grid grid-cols-4 gap-1 md:contents">
+        {SOURCES.map((s) => (
+          <a
+            key={s.kind}
+            href={`#feature-${s.kind}`}
+            className="pl-tile flex min-w-0 flex-col items-center gap-1.5 text-center transition-transform duration-200 hover:-translate-y-1 md:absolute md:top-0 md:left-(--tile-x) md:w-(--tile-width) md:-translate-x-1/2"
+            style={{ "--tile-x": pctX(s.x), "--tile-width": pctX(TILE) } as CSSProperties}
+          >
+            <span aria-hidden className="flex aspect-square w-12 items-center justify-center rounded-[22%] shadow-md md:w-full" style={{ background: tileStyles[s.kind] }}>
+              <BrandGlyph kind={s.kind} className="size-[56%]" />
+            </span>
+            <span className="text-[11px] font-medium text-neutral-600 md:text-xs md:whitespace-nowrap">{s.name}</span>
+          </a>
+        ))}
+      </div>
 
-      <div className="pl-hub absolute" style={{ left: pctX(CARD.x), width: pctX(CARD.w), top: pct(CARD.y), height: pct(CARD.h) }}>
+      <ArrowDown className="mx-auto size-4 text-neutral-400 md:hidden" aria-hidden />
+      <div
+        className="pl-hub md:absolute md:top-(--panel-y) md:left-(--panel-x) md:h-(--panel-height) md:w-(--panel-width)"
+        style={{ "--panel-x": pctX(CARD.x), "--panel-width": pctX(CARD.w), "--panel-y": pct(CARD.y), "--panel-height": pct(CARD.h) } as CSSProperties}
+      >
         <Hub run={inView} />
       </div>
 
-      <div className="pl-filter absolute" style={{ left: pctX(FILTER.cx - FILTER.size / 2), width: pctX(FILTER.size), top: pct(MID_Y - FILTER.size / 2), height: pct(FILTER.size) }}>
+      <ArrowDown className="mx-auto size-4 text-neutral-400 md:hidden" aria-hidden />
+      <div
+        className="pl-filter md:absolute md:top-(--panel-y) md:left-(--panel-x) md:h-(--panel-height) md:w-(--panel-width)"
+        style={{ "--panel-x": pctX(FILTER.cx - FILTER.size / 2), "--panel-width": pctX(FILTER.size), "--panel-y": pct(MID_Y - FILTER.size / 2), "--panel-height": pct(FILTER.size) } as CSSProperties}
+      >
         <Filter />
       </div>
 
-      <div className="pl-pill absolute" style={{ left: pctX(OUT.x), width: pctX(OUT.w), top: pct(OUT.y), height: pct(OUT.h) }}>
+      <ArrowDown className="mx-auto size-4 text-neutral-400 md:hidden" aria-hidden />
+      <div
+        className="pl-pill md:absolute md:top-(--panel-y) md:left-(--panel-x) md:h-(--panel-height) md:w-(--panel-width)"
+        style={{ "--panel-x": pctX(OUT.x), "--panel-width": pctX(OUT.w), "--panel-y": pct(OUT.y), "--panel-height": pct(OUT.h) } as CSSProperties}
+      >
         <Outreach run={inView} />
       </div>
     </div>

@@ -106,7 +106,7 @@ export function ScrapeBar({ id, domainId, cityId, queries, resetKey = 0 }: { id:
       <S.icon className={cn("size-3.5", save === "saving" && "animate-spin")} /> {S.text}
     </span>
     {!hidden && (
-    <div className="relative mt-4 rounded-2xl border border-neutral-200 p-4">
+    <div className="relative mt-4 rounded-2xl border border-neutral-200 p-3 sm:p-4">
       {finished && (
         <button onClick={() => dismiss(job.id)} className="absolute right-2 top-2 rounded-full p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-950" aria-label="Dismiss">
           <X className="size-4" />
@@ -121,8 +121,8 @@ export function ScrapeBar({ id, domainId, cityId, queries, resetKey = 0 }: { id:
             {!(busy && active) && <Square className="size-4" />} Stop
           </Button>
         </div>
-        <div className="min-w-48 flex-1">
-          <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+        <div className="min-w-0 basis-full sm:min-w-48 sm:flex-1">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
             <span className="flex items-center gap-2 font-medium">
               {job?.status === "running" && <span className="size-2 animate-pulse rounded-full bg-emerald-500" aria-hidden />}
               {label}
@@ -143,9 +143,9 @@ export function ScrapeBar({ id, domainId, cityId, queries, resetKey = 0 }: { id:
         </p>
       )}
       {job?.status === "failed" && job.error && (
-        <p className="mt-3 flex items-start gap-1.5 text-sm text-red-600"><AlertCircle className="mt-0.5 size-4 shrink-0" /> {job.error}. What was found is already saved in the sheet.</p>
+        <p className="mt-3 flex items-start gap-1.5 wrap-anywhere text-sm text-red-600"><AlertCircle className="mt-0.5 size-4 shrink-0" /> {job.error}. What was found is already saved in the sheet.</p>
       )}
-      {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
+      {err && <p className="mt-3 wrap-anywhere text-sm text-red-600">{err}</p>}
     </div>
     )}
     </>

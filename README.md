@@ -37,13 +37,14 @@ ones that look like real buyers, and the rest go straight to outreach.
 | **Google Maps scraper** (`platforms/google-maps`, run by `apps/scraper`) | A fast, polite scraper installed on Windows or Linux. It claims jobs from the web app and streams results into the open sheet. Needs no account of its own, only a token from Settings. |
 | **Dashboard** (`/dashboard`) | Per campaign: leads, outreached, converted and conversion rate, outreach per day per teammate, and the team. |
 | **Teams** | Campaigns with owner, admin and member roles, email invites, in-app notifications, per-person daily outreach counts and charts. Many people can label one sheet at once; edits merge per cell. |
-| **Mobile Outreach** (`/m/...`) | A phone layout of any sheet. Open the link from the sheet's **Mobile Outreach** button on a phone and sign in. See below. |
+| **Mobile Outreach** (`/m/...`) | A phone layout of any sheet. Open it from the sheet on your phone, or copy its link from a larger screen. |
 | **Landing site** (`/`) | Marketing page and SEO pages (`/google-maps-scraper`, `/run-locally`, `/open-source-lead-generation`). |
 
 ### Mobile Outreach
 
 Same data, different screen, so labels set on the phone appear on the web (and for teammates) within seconds, and the other way round.
 
+* **Open a sheet on a phone:** Mobile Outreach takes you straight to the outreach view on screens narrower than 640 px. On wider screens, it opens a dialog with a link you can copy or share.
 * Sign-in required: only people on the campaign can open a sheet's link.
 * A top bar with search, a **To do** filter (unlabelled leads) and a column picker. By default only name and phone show; the choice is remembered on that phone.
 * Each lead has icon-only buttons: **call** and **WhatsApp**. Both come from the same phone cell and understand Indian formats
@@ -52,6 +53,10 @@ Same data, different screen, so labels set on the phone appear on the web (and f
 * **Pamphlets:** ready follow-up messages that open WhatsApp with the text filled in, and a shareable image whose business name,
   prices and colour you can change. Stored in the browser for now (`platforms/google-maps/outreach/whatsapp`).
 * **Call summary:** write points as `- first point - second point`; it shows as a list in a small dotted window, on web and phone.
+
+### Install Street Wolf
+
+On Android, tap **Install now** on the website and confirm in Chrome. If the prompt is unavailable, the website shows the manual Chrome steps. On desktop, use your browser's install option. The installed app opens the dashboard and remembers your sign-in while you use it. If your email opens links in a separate browser, choose **Use the link in this app** on the sign-in screen and paste the link there. Campaigns, lead sheets, and sync require a connection to the Street Wolf server.
 
 ### Call-outcome labels
 

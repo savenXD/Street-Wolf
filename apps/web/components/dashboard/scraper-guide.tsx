@@ -30,23 +30,23 @@ export function ScraperGuide() {
   useEffect(() => setOrigin(window.location.origin), []);
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 pb-24">
+    <article className="mx-auto w-full min-w-0 max-w-3xl px-4 pb-16 sm:px-6 sm:pb-24">
       <Link href="/dashboard" className="mt-6 inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950">
         <ArrowLeft className="size-4" /> Dashboard
       </Link>
 
       <header className="mt-8">
         <p className="text-sm font-medium uppercase tracking-wide text-neutral-400">Guide</p>
-        <h1 className="mt-2 font-brand text-5xl font-bold leading-[1.05] tracking-[-0.04em] sm:text-6xl">Set up the scraper</h1>
+        <h1 className="mt-2 font-brand text-4xl font-bold leading-[1.05] tracking-[-0.04em] sm:text-6xl">Set up the scraper</h1>
         <p className="mt-5 text-lg leading-8 text-neutral-600">
           Scraping runs from a small app on your own computer, so it uses your connection and your data never passes through anyone else&apos;s server.
           Install it once, keep it running, and this dashboard connects to it automatically.
         </p>
       </header>
 
-      <div className={cn("mt-8 flex items-center justify-between rounded-2xl border px-5 py-4", connected ? "border-emerald-200 bg-emerald-50" : "border-neutral-200 bg-neutral-50")}>
+      <div className={cn("mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-4 sm:px-5", connected ? "border-emerald-200 bg-emerald-50" : "border-neutral-200 bg-neutral-50")}>
         <span className="flex items-center gap-2.5 font-medium">
-          <span className={cn("size-2.5 rounded-full", connected ? "bg-emerald-500" : "bg-amber-400")} />
+          <span className={cn("size-2.5 shrink-0 rounded-full", connected ? "bg-emerald-500" : "bg-amber-400")} />
           {connected ? "Scraper connected. You're all set." : "Scraper not connected yet"}
         </span>
         <button onClick={check} className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950">
@@ -104,7 +104,7 @@ export function ScraperGuide() {
             <CodeBlock title={t.manual.shell} lines={t.manual.lines} />
           </div>
           <p className={p}>
-            Or <a href={`${RELEASES}/${t.file}`} className="inline-flex items-center gap-1 font-medium text-neutral-950 underline"><Download className="size-3.5" /> download {t.file}</a>, extract it, and run the installer inside.
+            Or <a href={`${RELEASES}/${t.file}`} className="font-medium wrap-anywhere text-neutral-950 underline"><Download className="inline size-3.5" /> download {t.file}</a>, extract it, and run the installer inside.
             It installs into <code className="rounded bg-neutral-100 px-1 text-sm">{t.run.folder}</code>.
           </p>
         </section>
@@ -121,7 +121,7 @@ export function ScraperGuide() {
           ].map((x, i) => (
             <li key={i} className="flex gap-4 leading-7 text-neutral-600">
               <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-xs font-medium text-neutral-950">{i + 1}</span>
-              <span>{x}</span>
+              <span className="min-w-0 wrap-anywhere">{x}</span>
             </li>
           ))}
         </ol>

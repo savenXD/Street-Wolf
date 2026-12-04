@@ -73,7 +73,7 @@ export function PamphletsSheet({ campaignId, lead, onClose }: { campaignId: stri
       <div className="px-5 pb-3">
         <div className="grid grid-cols-2 gap-1 rounded-full bg-neutral-100 p-1 text-sm font-medium">
           {(["messages", "pamphlet"] as const).map((t) => (
-            <button key={t} type="button" onClick={() => setTab(t)} className={cn("h-9 rounded-full capitalize transition-colors", tab === t ? "bg-white shadow-sm" : "text-neutral-500")}>
+            <button key={t} type="button" onClick={() => setTab(t)} className={cn("h-11 rounded-full capitalize transition-colors", tab === t ? "bg-white shadow-sm" : "text-neutral-500")}>
               {t === "messages" ? "Messages" : "Pamphlet"}
             </button>
           ))}
@@ -86,7 +86,7 @@ export function PamphletsSheet({ campaignId, lead, onClose }: { campaignId: stri
             <li key={m.id} className="rounded-2xl p-2">
               <div className="rounded-2xl border border-neutral-200 p-3.5">
                 <p className="text-sm font-semibold">{m.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-600">{fill(m.text, vars)}</p>
+                <p className="mt-1 wrap-anywhere text-sm leading-relaxed text-neutral-600">{fill(m.text, vars)}</p>
                 <div className="mt-3 flex items-center gap-2">
                   {lead?.phone && (
                     <button type="button" aria-label={`Send "${m.title}" on WhatsApp`} onClick={() => sendText(m.text)} className="flex h-11 flex-1 items-center justify-center rounded-full bg-[#25D366] text-white active:scale-[0.98]">
@@ -103,7 +103,7 @@ export function PamphletsSheet({ campaignId, lead, onClose }: { campaignId: stri
         </ul>
       ) : (
         <div className="px-5 pb-5">
-          <canvas ref={canvas} className="aspect-square w-full rounded-2xl border border-neutral-200" />
+          <canvas ref={canvas} className="mx-auto aspect-square w-full max-w-sm rounded-2xl border border-neutral-200" />
 
           <div className="mt-4 flex items-center gap-2">
             <button type="button" onClick={share} disabled={busy} aria-label="Share the pamphlet" className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#25D366] text-white active:scale-[0.98] disabled:opacity-50">
@@ -125,8 +125,8 @@ export function PamphletsSheet({ campaignId, lead, onClose }: { campaignId: stri
                 {p.items.map((it, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <input value={it.name} onChange={(e) => editItem(i, { name: e.target.value })} aria-label={`Item ${i + 1} name`} placeholder="Item" className="h-11 min-w-0 flex-1 rounded-xl border border-neutral-200 px-3 text-base outline-none focus:border-neutral-950" />
-                    <input value={it.price} onChange={(e) => editItem(i, { price: e.target.value })} aria-label={`Item ${i + 1} price`} placeholder="Price" className="h-11 w-28 rounded-xl border border-neutral-200 px-3 text-base outline-none focus:border-neutral-950" />
-                    <button type="button" aria-label="Remove item" onClick={() => edit({ items: p.items.filter((_, j) => j !== i) })} className="flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-400 active:bg-neutral-100">
+                    <input value={it.price} onChange={(e) => editItem(i, { price: e.target.value })} aria-label={`Item ${i + 1} price`} placeholder="Price" className="h-11 w-20 min-w-0 rounded-xl sm:w-28 border border-neutral-200 px-3 text-base outline-none focus:border-neutral-950" />
+                    <button type="button" aria-label="Remove item" onClick={() => edit({ items: p.items.filter((_, j) => j !== i) })} className="flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-400 active:bg-neutral-100">
                       <X className="size-4" />
                     </button>
                   </div>
@@ -140,7 +140,7 @@ export function PamphletsSheet({ campaignId, lead, onClose }: { campaignId: stri
             </div>
             <div>
               <p className="mb-1.5 text-xs font-medium text-neutral-500">Colour</p>
-              <div className="flex gap-2.5">
+              <div className="flex flex-wrap gap-2.5">
                 {PAMPHLET_COLORS.map((c) => (
                   <button key={c} type="button" aria-label={`Colour ${c}`} aria-pressed={p.color === c} onClick={() => edit({ color: c })} className={cn("size-9 rounded-full ring-offset-2", p.color === c && "ring-2 ring-neutral-950")} style={{ background: c }} />
                 ))}

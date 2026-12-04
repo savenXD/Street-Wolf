@@ -17,18 +17,18 @@ export function FeaturesStep({ preset, picked, toggle }: { preset: CampaignPrese
   return (
     <>
       <Heading title="Add features" hint={`Suggested for ${p.name}. Switch on what this campaign should do.`} />
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:mt-10 md:grid-cols-2">
         {shown.map((m) => {
           const count = m.features.filter((f) => picked.includes(f.id)).length;
           return (
-            <section key={m.id} className={cn("rounded-3xl border p-5 transition-colors", count ? "border-neutral-950" : "border-neutral-200")}>
+            <section key={m.id} className={cn("min-w-0 rounded-3xl border p-4 transition-colors sm:p-5", count ? "border-neutral-950" : "border-neutral-200")}>
               <div className="flex items-center gap-3">
-                <span className="flex size-12 items-center justify-center rounded-2xl border border-neutral-200 bg-white">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white sm:size-12 sm:rounded-2xl">
                   <BrandIcon name={m.brand as BrandName} colored className="size-6" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <h2 className="font-brand text-xl font-bold leading-tight tracking-[-0.02em]">{m.name}</h2>
-                  <p className="truncate text-sm text-neutral-500">{m.desc}</p>
+                  <p className="text-sm text-neutral-500">{m.desc}</p>
                 </div>
                 {count > 0 && <span className="rounded-full bg-neutral-950 px-2 py-0.5 text-xs text-white">{count}</span>}
               </div>
@@ -47,9 +47,11 @@ export function FeaturesStep({ preset, picked, toggle }: { preset: CampaignPrese
                       )}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 text-sm font-medium">
-                          {f.via && <BrandIcon name={f.via.brand as BrandName} colored className="size-3.5" />}
-                          {f.title}
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+                          <span className="inline-flex items-center gap-1.5">
+                            {f.via && <BrandIcon name={f.via.brand as BrandName} colored className="size-3.5 shrink-0" />}
+                            {f.title}
+                          </span>
                           {badge && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-500">{badge}</span>}
                         </span>
                         <span className="mt-0.5 block text-xs text-neutral-500">{f.desc}</span>

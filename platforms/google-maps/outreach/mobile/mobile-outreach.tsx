@@ -2,11 +2,10 @@
 
 import { ChevronLeft, ChevronRight, FileText, Phone, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtcDialog, CallSummaryDialog, LabelChip } from "@/kit/sheet";
 import { useSaveState, useWorkspace } from "@/kit/store";
-import { BottomSheet, BrandIcon, cn, LoadBar } from "@/kit/ui";
+import { BottomSheet, BrandIcon, Button, cn, LoadBar } from "@/kit/ui";
 import { PamphletsSheet } from "../whatsapp/pamphlets-sheet";
 import { defaultTree, labelById, type LabelNode } from "@street-wolf/core/labels";
 import { ATC_KEY, fieldByKey, SUMMARY_KEY, sheetKeys } from "../../fields";
@@ -14,25 +13,16 @@ import { previewSummary } from "@street-wolf/core/call-summary";
 import { isOverdue, previewAtc } from "@street-wolf/core/atc";
 import { parsePhone } from "@street-wolf/core/phone";
 
-const PAGE = 40; // leads drawn at a time; more are added as you scroll
 const blankKeys = ["c1", "c2", "c3", "c4", "c5"];
 /** What a phone shows until you pick more. */
 const DEFAULT_SHOWN = ["name", "phone"];
 const shownKey = (pid: string) => `sw-mobile-cols:${pid}`;
 
 export function MobileOutreach({ id, domainId, cityId }: { id: string; domainId: string; cityId: string }) {
-  const router = useRouter();
-  const { ready, signedIn, account, campaigns, loadSheet } = useWorkspace();
+  const { ready, signedIn, campaigns } = useWorkspace();
   const campaign = campaigns.find((c) => c.id === id);
   const domain = campaign?.domains.find((d) => d.id === domainId);
   const city = domain?.cities.find((c) => c.id === cityId);
-
-  useEffect(() => {
-    if (ready && !signedIn) router.replace(`/signup?next=${encodeURIComponent(window.location.pathname)}`);
-  }, [ready, signedIn, router]);
-  useEffect(() => {
-    if (ready && account && city && !city.loaded) void loadSheet(id, domainId, cityId);
-  }, [ready, account, city, id, domainId, cityId, loadSheet]);
 
   if (!ready || !signedIn) return <LoadBar fullscreen />;
   if (!campaign || !domain || !city) {
@@ -43,17 +33,19 @@ export function MobileOutreach({ id, domainId, cityId }: { id: string; domainId:
       </main>
     );
   }
-  if (!city.loaded) return <LoadBar fullscreen />;
-  return <Leads id={id} domainId={domainId} cityId={cityId} tree={campaign.labelTree ?? defaultTree} title={`${domain.name} in ${city.name}`} />;
+  return <Leads key={cityId} id={id} domainId={domainId} cityId={cityId} tree={campaign.labelTree ?? defaultTree} title={`${domain.name} in ${city.name}`} />;
 }
 
 function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: string; cityId: string; tree: LabelNode; title: string }) {
-  const { campaigns, setSheet, syncSheet } = useWorkspace();
+  const { campaigns, setSheet, loadOutreachPage, syncSheet } = useWorkspace();
   const city = campaigns.find((c) => c.id === id)!.domains.find((d) => d.id === domainId)!.cities.find((c) => c.id === cityId)!;
   const save = useSaveState(cityId);
   const [query, setQuery] = useState("");
   const [todo, setTodo] = useState(false);
-  const [limit, setLimit] = useState(PAGE);
+  const [page, setPage] = useState<{ filter: string; through: number; next: number | null } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [pageError, setPageError] = useState<{ filter: string; after: number } | null>(null);
+  const pendingPage = useRef<AbortController | null>(null);
   const [colsOpen, setColsOpen] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
   // Pamphlets: opened for one lead (r), or as the plain library from the top bar (-1).
@@ -88,38 +80,80 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
     } catch {}
   };
 
-  // Teammates' edits and labels arrive every few seconds, the same as on the web sheet.
+  const search = query.trim();
+  const filter = JSON.stringify([search, todo]);
+  const currentPage = page?.filter === filter ? page : null;
+  const failedPage = pageError?.filter === filter ? pageError : null;
+
+  const loadPage = useCallback(async (after: number, quiet = false) => {
+    if (pendingPage.current) return;
+    const controller = new AbortController();
+    pendingPage.current = controller;
+    if (!quiet) {
+      setPageError(null);
+      setLoadingMore(after >= 0);
+    }
+    try {
+      const result = await loadOutreachPage(id, domainId, cityId, { after, query: search, todo, signal: controller.signal });
+      setPage((old) => old?.filter === filter && old.through === result.through && old.next === result.next ? old : { filter, ...result });
+    } catch {
+      if (!controller.signal.aborted && !quiet) setPageError({ filter, after });
+    } finally {
+      if (pendingPage.current === controller) {
+        pendingPage.current = null;
+        if (!quiet) setLoadingMore(false);
+      }
+    }
+  }, [id, domainId, cityId, loadOutreachPage, search, todo, filter]);
+
   useEffect(() => {
-    const pull = () => document.visibilityState === "visible" && void syncSheet(id, domainId, cityId).catch(() => undefined);
+    const timer = window.setTimeout(() => void loadPage(-1), search ? 250 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      pendingPage.current?.abort();
+      pendingPage.current = null;
+    };
+  }, [loadPage, search]);
+
+  // Refresh edits within the rows already reached. Once the unfiltered list is exhausted, look for new leads.
+  useEffect(() => {
+    if (!currentPage) return;
+    const pull = () => {
+      if (document.visibilityState !== "visible") return;
+      void syncSheet(id, domainId, cityId).catch(() => undefined);
+      if (!search && !todo && currentPage.next === null) void loadPage(currentPage.through, true);
+    };
     const t = setInterval(pull, 5000);
     document.addEventListener("visibilitychange", pull);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", pull);
     };
-  }, [syncSheet, id, domainId, cityId]);
+  }, [currentPage, syncSheet, id, domainId, cityId, loadPage, search, todo]);
 
-  // Only rows with something in them; `r` stays the real sheet row, which is what labels are saved against.
   const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    if (!currentPage) return [];
+    const q = search.toLowerCase();
     const out: number[] = [];
-    rows.forEach((row, r) => {
-      if (!Object.keys(row).length) return;
-      if (todo && labels[r]) return;
-      if (q && !Object.values(row).some((v) => v.toLowerCase().includes(q))) return;
-      out.push(r);
-    });
+    for (let row = 0; row <= currentPage.through; row++) {
+      const cells = rows[row];
+      if (!cells || !Object.keys(cells).length || (todo && labels[row])) continue;
+      if (!q || Object.values(cells).some((v) => v.toLowerCase().includes(q))) out.push(row);
+    }
     return out;
-  }, [rows, labels, query, todo]);
+  }, [currentPage, rows, labels, search, todo]);
 
   const more = useRef<HTMLDivElement>(null);
+  const next = currentPage?.next;
   useEffect(() => {
     const el = more.current;
-    if (!el) return;
-    const io = new IntersectionObserver((e) => e[0].isIntersecting && setLimit((n) => n + PAGE), { rootMargin: "600px" });
+    if (!el || next == null || loadingMore || failedPage) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void loadPage(next);
+    }, { rootMargin: "200px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [list.length, limit]);
+  }, [next, loadingMore, failedPage, loadPage]);
 
   const setLabel = useCallback(
     (r: number, l: string | null) => {
@@ -140,7 +174,7 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
     setSheet(id, domainId, cityId, { rows: next });
   };
 
-  const done = Object.keys(labels).length;
+  const done = list.filter((row) => labels[row]).length;
   const phoneKey = keys.includes("phone") ? "phone" : null;
   const nameKey = keys.includes("name") ? "name" : null;
   const bodyKeys = shown.filter((k) => k !== nameKey && k !== SUMMARY_KEY && k !== ATC_KEY);
@@ -151,8 +185,8 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
     <div className="min-h-dvh bg-neutral-50 pb-[env(safe-area-inset-bottom)]">
       {/* Top bar: back, sheet, save state, and the columns switch. */}
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="flex h-14 items-center gap-1 px-2">
-          <Link href={`/dashboard/maps/${id}/${domainId}/${cityId}`} aria-label="Back to the web sheet" className="flex size-11 items-center justify-center rounded-full text-neutral-600 active:bg-neutral-100">
+        <div className="mx-auto flex h-14 max-w-3xl items-center gap-1 px-2">
+          <Link href={`/dashboard/maps/${id}/${domainId}/${cityId}`} aria-label="Back to the web sheet" className="flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-600 active:bg-neutral-100">
             <ChevronLeft className="size-6" />
           </Link>
           <div className="min-w-0 flex-1">
@@ -162,60 +196,61 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
                 aria-label={save}
                 className={cn("size-1.5 rounded-full", save === "saved" ? "bg-emerald-500" : save === "saving" ? "animate-pulse bg-amber-400" : "bg-red-500")}
               />
-              {list.length} leads · {done} labelled
+              {list.length} shown · {done} labelled
             </p>
           </div>
-          <button type="button" onClick={() => setPam(-1)} aria-label="Pamphlets" className="flex size-11 items-center justify-center rounded-full text-neutral-700 active:bg-neutral-100">
+          <button type="button" onClick={() => setPam(-1)} aria-label="Pamphlets" className="flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-700 active:bg-neutral-100">
             <FileText className="size-5" />
           </button>
-          <button type="button" onClick={() => setColsOpen(true)} aria-label="Choose columns" className="flex size-11 items-center justify-center rounded-full text-neutral-700 active:bg-neutral-100">
+          <button type="button" onClick={() => setColsOpen(true)} aria-label="Choose columns" className="flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-700 active:bg-neutral-100">
             <SlidersHorizontal className="size-5" />
           </button>
         </div>
-        <div className="flex items-center gap-2 px-3 pb-3">
-          <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-neutral-100 px-3.5">
+        <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 pb-3">
+          <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-neutral-100 px-3.5 focus-within:ring-1 focus-within:ring-neutral-300">
             <Search className="size-4 shrink-0 text-neutral-400" />
             <input
               value={query}
-              onChange={(e) => (setQuery(e.target.value), setLimit(PAGE))}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Search leads"
               inputMode="search"
               enterKeyHint="search"
-              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-neutral-400"
+              aria-label="Search leads"
+              className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-neutral-400"
             />
             {query && (
-              <button type="button" aria-label="Clear search" onClick={() => (setQuery(""), setLimit(PAGE))} className="text-neutral-400">
+              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="-mr-3.5 flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-500 active:bg-neutral-200">
                 <X className="size-4" />
               </button>
             )}
-          </label>
+          </div>
           <button
             type="button"
             aria-pressed={todo}
-            onClick={() => (setTodo((v) => !v), setLimit(PAGE))}
-            className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-medium transition-colors", todo ? "bg-neutral-950 text-white" : "bg-neutral-100 text-neutral-700")}
+            onClick={() => setTodo((v) => !v)}
+            className={cn("h-11 shrink-0 rounded-full px-4 text-sm font-medium transition-colors", todo ? "bg-neutral-950 text-white" : "bg-neutral-100 text-neutral-700")}
           >
             To do
           </button>
         </div>
       </header>
 
-      <main className="space-y-2.5 px-3 py-3">
-        {list.slice(0, limit).map((r) => {
+      <main className="mx-auto max-w-3xl space-y-2.5 px-3 py-3 sm:px-4">
+        {list.map((r) => {
           const row = rows[r];
           const ph = phoneKey ? parsePhone(row[phoneKey] ?? "") : null;
           return (
             <article key={r} className="rounded-2xl border border-neutral-200 bg-white p-3.5">
-              <div className="flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-base leading-snug font-semibold">{(nameKey && row[nameKey]) || `Lead ${r + 1}`}</h2>
+              <div className="flex flex-col items-start gap-2 min-[440px]:flex-row min-[440px]:gap-3">
+                <div className="w-full min-w-0 flex-1">
+                  <h2 className="wrap-anywhere text-base leading-snug font-semibold">{(nameKey && row[nameKey]) || `Lead ${r + 1}`}</h2>
                   {bodyKeys.length > 0 && (
                     <dl className="mt-1 space-y-0.5 text-sm">
                       {bodyKeys.map((k) =>
                         row[k] ? (
                           <div key={k} className="flex gap-2">
                             {k !== "phone" && <dt className="w-20 shrink-0 truncate text-neutral-400">{labelOf(k)}</dt>}
-                            <dd className={cn("min-w-0 flex-1 break-words text-neutral-700", k === "phone" && "font-medium tabular-nums text-neutral-950")}>{row[k]}</dd>
+                            <dd className={cn("min-w-0 flex-1 wrap-anywhere text-neutral-700", k === "phone" && "font-medium tabular-nums text-neutral-950")}>{row[k]}</dd>
                           </div>
                         ) : null,
                       )}
@@ -224,10 +259,10 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
                 </div>
                 {ph?.tel && (
                   <div className="flex shrink-0 items-center gap-2">
-                    <button type="button" onClick={() => setPam(r)} aria-label="Send a pamphlet or message" className="flex size-11 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 active:scale-95">
+                    <button type="button" onClick={() => setPam(r)} aria-label="Send a pamphlet or message" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 active:scale-95">
                       <FileText className="size-5" />
                     </button>
-                    <a href={`tel:${ph.tel}`} aria-label={`Call ${row[nameKey ?? ""] ?? "lead"}`} className="flex size-11 items-center justify-center rounded-full bg-neutral-950 text-white active:scale-95">
+                    <a href={`tel:${ph.tel}`} aria-label={`Call ${row[nameKey ?? ""] ?? "lead"}`} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white active:scale-95">
                       <Phone className="size-5" />
                     </a>
                     {ph.wa && (
@@ -236,7 +271,7 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`WhatsApp ${row[nameKey ?? ""] ?? "lead"}`}
-                      className="flex size-11 items-center justify-center rounded-full bg-[#25D366] text-white active:scale-95"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white active:scale-95"
                     >
                       <BrandIcon name="whatsapp" className="size-5" />
                     </a>
@@ -245,7 +280,7 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
                 )}
               </div>
               {showNote && (
-                <button type="button" onClick={() => setNote(r)} className="mt-3 block w-full rounded-xl border border-dashed border-neutral-300 px-3 py-2 text-left active:bg-neutral-50">
+                <button type="button" onClick={() => setNote(r)} className="mt-3 block min-h-11 w-full rounded-xl border border-dashed border-neutral-300 px-3 py-2 text-left active:bg-neutral-50">
                   {row[SUMMARY_KEY] ? (
                     <span className="line-clamp-3 text-sm leading-relaxed text-neutral-700">{previewSummary(row[SUMMARY_KEY])}</span>
                   ) : (
@@ -254,7 +289,7 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
                 </button>
               )}
               {showAtc && (
-                <button type="button" onClick={() => setAtc(r)} className="mt-2 block w-full rounded-xl border border-dashed border-neutral-300 px-3 py-2 text-left active:bg-neutral-50">
+                <button type="button" onClick={() => setAtc(r)} className="mt-2 block min-h-11 w-full rounded-xl border border-dashed border-neutral-300 px-3 py-2 text-left active:bg-neutral-50">
                   {row[ATC_KEY] ? (
                     <span className={cn("line-clamp-2 text-sm leading-relaxed", isOverdue(row[ATC_KEY]) ? "font-medium text-red-600" : "text-neutral-700")}>Call back: {previewAtc(row[ATC_KEY])}</span>
                   ) : (
@@ -262,15 +297,26 @@ function Leads({ id, domainId, cityId, tree, title }: { id: string; domainId: st
                   )}
                 </button>
               )}
-              <button type="button" onClick={() => setPick(r)} className="mt-2 flex h-10 w-full items-center justify-between rounded-xl bg-neutral-50 px-3 text-left active:bg-neutral-100">
+              <button type="button" onClick={() => setPick(r)} className="mt-2 flex min-h-11 w-full items-center justify-between rounded-xl bg-neutral-50 px-3 text-left active:bg-neutral-100">
                 <LabelChip tree={tree} id={labels[r]} />
-                <ChevronRight className="size-4 text-neutral-400" />
+                <ChevronRight className="size-4 shrink-0 text-neutral-400" />
               </button>
             </article>
           );
         })}
-        {list.length === 0 && <p className="py-16 text-center text-neutral-400">{rows.length ? "Nothing matches." : "No leads on this sheet yet."}</p>}
-        <div ref={more} className="h-px" />
+        {currentPage && list.length === 0 && <p className="py-16 text-center text-neutral-500">{search || todo ? "Nothing matches." : "No leads on this sheet yet."}</p>}
+        {failedPage ? (
+          <div role="status" className="flex flex-wrap items-center justify-center gap-3 py-5 text-sm text-neutral-600">
+            <span>Couldn&apos;t load leads.</span>
+            <Button variant="outline" onClick={() => void loadPage(failedPage.after)}>Try again</Button>
+          </div>
+        ) : !currentPage || loadingMore ? (
+          <p role="status" className="py-5 text-center text-sm text-neutral-500">Loading leads…</p>
+        ) : next != null ? (
+          <div ref={more} className="flex justify-center py-3">
+            <Button variant="outline" onClick={() => void loadPage(next)}>Load 20 more</Button>
+          </div>
+        ) : null}
       </main>
 
       {colsOpen && (
@@ -354,9 +400,9 @@ function LabelSheet({ tree, selected, title, onPick, onClose }: { tree: LabelNod
       <div className="flex flex-wrap items-center gap-1 px-5 pb-2 text-sm text-neutral-500">
         {trail.length > 1 ? (
           trail.map((n, i) => (
-            <span key={n.id} className="flex items-center gap-1">
+            <span key={n.id} className="flex min-w-0 items-center gap-1">
               {i > 0 && <ChevronRight className="size-3.5" />}
-              <button type="button" onClick={() => setTrail(trail.slice(0, i + 1))} className={cn(i === trail.length - 1 && "font-medium text-neutral-950")}>
+              <button type="button" onClick={() => setTrail(trail.slice(0, i + 1))} className={cn("min-w-0 wrap-anywhere text-left", i === trail.length - 1 && "font-medium text-neutral-950")}>
                 {n.name}
               </button>
             </span>
@@ -370,13 +416,13 @@ function LabelSheet({ tree, selected, title, onPick, onClose }: { tree: LabelNod
           const kids = n.id !== tree.id && !!n.children?.length;
           return (
             <li key={n.id} className="flex items-stretch border-t border-neutral-100">
-              <button type="button" onClick={() => onPick(n.id)} className="flex min-h-14 flex-1 items-center gap-3 px-5 text-left active:bg-neutral-50">
+              <button type="button" onClick={() => onPick(n.id)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-5 text-left active:bg-neutral-50">
                 <span className="size-3 shrink-0 rounded-full" style={{ background: n.color }} />
-                <span className={cn("text-base", selected === n.id && "font-semibold")}>{n.name}</span>
+                <span className={cn("min-w-0 wrap-anywhere text-base", selected === n.id && "font-semibold")}>{n.name}</span>
                 {selected === n.id && <span className="ml-auto text-xs text-neutral-400">Current</span>}
               </button>
               {kids && (
-                <button type="button" aria-label={`More under ${n.name}`} onClick={() => setTrail([...trail, labelById(tree, n.id) ?? n])} className="flex w-14 items-center justify-center border-l border-neutral-100 text-neutral-500 active:bg-neutral-50">
+                <button type="button" aria-label={`More under ${n.name}`} onClick={() => setTrail([...trail, labelById(tree, n.id) ?? n])} className="flex w-14 shrink-0 items-center justify-center border-l border-neutral-100 text-neutral-500 active:bg-neutral-50">
                   <ChevronRight className="size-5" />
                 </button>
               )}

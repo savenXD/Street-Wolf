@@ -41,9 +41,9 @@ export function ScraperTokens() {
     <div className="py-4">
       <p className="text-sm font-medium">Scraper access</p>
       <p className="text-sm text-neutral-500">Paste a token into the scraper app on your computer so it can send leads to your campaigns.</p>
-      <form onSubmit={create} className="mt-3 flex gap-2">
-        <Input placeholder="Name, e.g. My laptop" value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} className="max-w-xs" />
-        <Button type="submit" size="sm" variant="outline">Create token</Button>
+      <form onSubmit={create} className="mt-3 flex flex-wrap items-center gap-2">
+        <Input aria-label="Token name" placeholder="Name, e.g. My laptop" value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} className="min-w-0 max-w-xs flex-1 basis-40 text-base sm:text-sm" />
+        <Button type="submit" size="sm" variant="outline" className="shrink-0">Create token</Button>
       </form>
       {err && <p className="mt-2 text-sm text-neutral-600">{err}</p>}
       {fresh && (
@@ -57,10 +57,10 @@ export function ScraperTokens() {
         {tokens.map((t) => (
           <li key={t.id} className="flex items-center justify-between gap-3 py-2.5">
             <span className="min-w-0">
-              <span className="block truncate text-sm">{t.name} <span className="text-neutral-400">{t.prefix}…</span></span>
+              <span className="block text-sm wrap-anywhere">{t.name} <span className="text-neutral-400">{t.prefix}…</span></span>
               <span className="block text-xs text-neutral-400">{t.lastUsedAt ? `Last used ${new Date(t.lastUsedAt).toLocaleDateString()}` : "Never used"}</span>
             </span>
-            <Button variant="outline" size="sm" onClick={() => revoke(t.id)}>Revoke</Button>
+            <Button variant="outline" size="sm" className="shrink-0" onClick={() => revoke(t.id)}>Revoke</Button>
           </li>
         ))}
       </ul>

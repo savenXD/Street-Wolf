@@ -76,18 +76,19 @@ export function CsvImport({
 
         <div>
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-400">Match columns</p>
-          <div className="max-h-[28vh] divide-y divide-neutral-100 overflow-y-auto rounded-xl border border-neutral-200">
+          <div className="max-h-[min(12rem,45dvh)] divide-y divide-neutral-100 overflow-y-auto rounded-xl border border-neutral-200 sm:max-h-[28dvh]">
             {Array.from({ length: width }, (_, i) => (
-              <div key={i} className="flex items-center gap-3 px-3 py-2 text-sm">
+              <div key={i} className="flex flex-col gap-1.5 px-3 py-2 text-sm sm:flex-row sm:items-center sm:gap-3">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{header ? data[0]?.[i] || `Column ${i + 1}` : `Column ${i + 1}`}</span>
                   <span className="block truncate text-xs text-neutral-400">{body[0]?.[i] || "—"}</span>
                 </span>
-                <span className="text-neutral-300">→</span>
+                <span aria-hidden className="hidden text-neutral-300 sm:inline">→</span>
                 <select
                   value={map[i]}
+                  aria-label={`Match ${header ? data[0]?.[i] || `column ${i + 1}` : `column ${i + 1}`}`}
                   onChange={(e) => pick(i, e.target.value)}
-                  className={cn("h-9 w-44 rounded-lg border bg-white px-2 text-sm outline-none focus:border-neutral-950", map[i] ? "border-neutral-300" : "border-neutral-200 text-neutral-400")}
+                  className={cn("h-9 w-full min-w-0 rounded-lg border bg-white px-2 text-base outline-none focus:border-neutral-950 sm:w-44 sm:text-sm", map[i] ? "border-neutral-300" : "border-neutral-200 text-neutral-400")}
                 >
                   <option value="">Skip</option>
                   {targets.map((t) => (
@@ -134,7 +135,7 @@ export function CsvImport({
           </label>
         )}
 
-        <div className="flex items-center justify-end gap-2 border-t border-neutral-100 pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-neutral-100 pt-4">
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
           <Button size="sm" disabled={!mapped || !body.length || (mode === "replace" && existing > 0 && !sure)} onClick={run}>
             Import {body.length} {body.length === 1 ? "lead" : "leads"}

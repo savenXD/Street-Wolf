@@ -137,8 +137,8 @@ function PastQueries({ path, current, onAdd, onReuse }: { path: string; current:
                   </span>
                   <button type="button" onClick={() => onReuse(r.config)} className="shrink-0 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-xs text-neutral-600 hover:border-neutral-950 hover:text-neutral-950">Use these settings</button>
                 </div>
-                <p className="mt-1 font-medium">{r.config.queries.join(" · ")}</p>
-                <p className="text-xs text-neutral-500">{filterSummary(r.config)}</p>
+                <p className="mt-1 wrap-anywhere font-medium">{r.config.queries.join(" · ")}</p>
+                <p className="wrap-anywhere text-xs text-neutral-500">{filterSummary(r.config)}</p>
               </li>
             ))}
           </ul>
@@ -172,6 +172,11 @@ export function ScrapeDrawer({
   const suggestions = [`${domain} in ${city}`, `best ${domain} in ${city}`, `${domain} near ${city}`].map((q) => q.toLowerCase());
   const [cfg, setCfg] = useState<ScrapeConfig>(() => initial ?? defaultConfig([suggestions[0]]));
   const [step, setStep] = useState(0);
+  const panels = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (panels.current) panels.current.scrollTop = 0;
+  }, [step]);
   const [q, setQ] = useState("");
   const [tag, setTag] = useState("");
   const [fieldSearch, setFieldSearch] = useState("");
@@ -212,18 +217,18 @@ export function ScrapeDrawer({
 
               <>
                 <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), addQuery(q))}>
-                  <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. gaming arena in Modinagar" className={cn(inputCls, "flex-1")} />
+                  <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. gaming arena in Modinagar" className={cn(inputCls, "min-w-0 flex-1 text-base sm:text-sm")} />
                   <Button type="submit" variant="outline" size="sm" className="h-9"><Plus className="size-4" /> Add</Button>
                 </form>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {cfg.queries.map((x) => (
-                    <span key={x} className="inline-flex items-center gap-1.5 rounded-full bg-neutral-950 py-1 pl-3 pr-2 text-sm text-white">
-                      {x}
-                      <button onClick={() => set({ queries: cfg.queries.filter((y) => y !== x) })} aria-label={`Remove ${x}`} className="text-neutral-400 hover:text-white"><X className="size-3.5" /></button>
+                    <span key={x} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-neutral-950 py-1 pl-3 pr-2 text-sm text-white">
+                      <span className="min-w-0 wrap-anywhere">{x}</span>
+                      <button onClick={() => set({ queries: cfg.queries.filter((y) => y !== x) })} aria-label={`Remove ${x}`} className="shrink-0 text-neutral-400 hover:text-white"><X className="size-3.5" /></button>
                     </span>
                   ))}
                   {suggestions.filter((s) => !cfg.queries.includes(s)).map((s) => (
-                    <button key={s} onClick={() => addQuery(s)} className="rounded-full border border-dashed border-neutral-300 px-3 py-1 text-sm text-neutral-500 hover:border-neutral-950 hover:text-neutral-950">+ {s}</button>
+                    <button key={s} onClick={() => addQuery(s)} className="max-w-full wrap-anywhere rounded-full border border-dashed border-neutral-300 px-3 py-1 text-sm text-neutral-500 hover:border-neutral-950 hover:text-neutral-950">+ {s}</button>
                   ))}
                 </div>
                 {historyPath && <PastQueries path={historyPath} current={cfg.queries} onAdd={addQuery} onReuse={(c) => setCfg((x) => ({ ...x, ...c, filters: { ...x.filters, ...c.filters }, fields: c.fields?.length ? c.fields : x.fields }))} />}
@@ -255,7 +260,7 @@ export function ScrapeDrawer({
     ),
     2: (
 
-              <div className="grid grid-cols-2 gap-x-6 gap-y-2 md:grid-cols-5">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-6 lg:grid-cols-5">
                 {fieldGroups.map((g) => (
                   <div key={g.id}>
                     <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">{g.label}</p>
@@ -265,11 +270,11 @@ export function ScrapeDrawer({
                         .map((f) => {
                           const on = cfg.fields.includes(f.key);
                           return (
-                            <button key={f.key} onClick={() => toggleField(f.key)} aria-pressed={on} className="flex w-full items-center gap-2 py-0.5 text-left text-sm">
+                            <button key={f.key} onClick={() => toggleField(f.key)} aria-pressed={on} className="flex w-full items-center gap-2 py-1.5 text-left text-sm sm:py-0.5">
                               <span className={cn("flex size-4 shrink-0 items-center justify-center rounded border", on ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-300")}>
                                 {on && <Check className="size-3" />}
                               </span>
-                              <span className={cn("truncate", !on && "text-neutral-500")}>{f.label}</span>
+                              <span className={cn("min-w-0 wrap-anywhere", !on && "text-neutral-500")}>{f.label}</span>
                               {f.note && <span className="text-[10px] text-neutral-400">web</span>}
                             </button>
                           );
@@ -306,9 +311,9 @@ export function ScrapeDrawer({
                     <input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="e.g. franchise" className={cn(inputCls, "h-8 w-36")} />
                   </form>
                   {cfg.filters.exclude.map((t) => (
-                    <span key={t} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 py-0.5 pl-2.5 pr-1.5 text-sm">
-                      {t}
-                      <button onClick={() => setF({ exclude: cfg.filters.exclude.filter((x) => x !== t) })} aria-label={`Remove ${t}`} className="text-neutral-400 hover:text-neutral-950"><X className="size-3.5" /></button>
+                    <span key={t} className="inline-flex max-w-full items-center gap-1 rounded-full bg-neutral-100 py-0.5 pl-2.5 pr-1.5 text-sm">
+                      <span className="min-w-0 wrap-anywhere">{t}</span>
+                      <button onClick={() => setF({ exclude: cfg.filters.exclude.filter((x) => x !== t) })} aria-label={`Remove ${t}`} className="shrink-0 text-neutral-400 hover:text-neutral-950"><X className="size-3.5" /></button>
                     </span>
                   ))}
                 </div>
@@ -330,24 +335,24 @@ export function ScrapeDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Scrape setup"
-        className="absolute inset-x-0 top-0 rounded-b-3xl bg-white shadow-2xl will-change-transform"
+        className="absolute inset-x-0 top-0 flex max-h-dvh flex-col overflow-hidden rounded-b-3xl bg-white shadow-2xl will-change-transform"
         initial={{ y: "-100%" }}
         animate={{ y: 0 }}
         exit={{ y: "-100%" }}
         transition={{ type: "spring", stiffness: 380, damping: 40, mass: 0.9 }}
       >
-        <div className="mx-auto flex w-full max-w-5xl flex-col px-6 pb-4 pt-5">
+        <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-col px-4 pb-4 pt-4 sm:px-6 sm:pt-5">
           {/* Stepper: labels over one progress line */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <ol className="flex gap-6 text-sm">
+          <div className="flex shrink-0 items-start justify-between gap-2 sm:gap-4">
+            <div className="min-w-0 flex-1">
+              <ol className="flex flex-wrap gap-x-3 gap-y-1 text-xs sm:gap-x-6 sm:text-sm">
                 {steps.map((s, i) => (
                   <li key={s.label}>
                     <button
                       onClick={() => (i <= step || canNext) && setStep(i)}
                       className={cn("transition-colors", i === step ? "font-medium text-neutral-950" : i < step ? "text-neutral-500 hover:text-neutral-950" : "text-neutral-300")}
                     >
-                      <span className="mr-1.5 tabular-nums">{i + 1}</span>
+                      <span className="mr-1 tabular-nums sm:mr-1.5">{i + 1}</span>
                       {s.label}
                     </button>
                   </li>
@@ -357,17 +362,17 @@ export function ScrapeDrawer({
                 <motion.div className="h-full rounded-full bg-neutral-950" initial={false} animate={{ width: `${((step + 1) / steps.length) * 100}%` }} transition={{ duration: 0.35, ease: EASE }} />
               </div>
             </div>
-            <button onClick={onClose} aria-label="Close" className="text-neutral-400 hover:text-neutral-950"><X className="size-5" /></button>
+            <button onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100"><X className="size-5" /></button>
           </div>
 
-          {/* Every step sits in the same grid cell, so the card is always as tall as the tallest step and never jumps. */}
-          <div className="mt-4 grid">
+          {/* Keep the stepper and actions visible while long setup steps scroll. */}
+          <div ref={panels} className="mt-4 grid min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain">
             {steps.map((s, i) => (
               <motion.div
                 key={s.label}
                 inert={i !== step}
                 aria-hidden={i !== step}
-                className="col-start-1 row-start-1 min-w-0"
+                className={cn("col-start-1 row-start-1 min-w-0", i !== step && "hidden sm:block")}
                 initial={false}
                 animate={{ opacity: i === step ? 1 : 0, x: i === step ? 0 : i < step ? -28 : 28 }}
                 transition={{ duration: 0.28, ease: EASE }}
@@ -379,10 +384,10 @@ export function ScrapeDrawer({
                     <p className="text-sm text-neutral-500">{s.hint}</p>
                   </div>
                   {i === 2 && (
-                    <div className="flex items-center gap-3 text-sm">
-                      <div className="relative">
+                    <div className="flex min-w-0 flex-wrap items-center gap-3 text-sm">
+                      <div className="relative min-w-0">
                         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400" />
-                        <input value={fieldSearch} onChange={(e) => setFieldSearch(e.target.value)} placeholder="Search fields" className={cn(inputCls, "h-8 w-40 pl-8")} />
+                        <input value={fieldSearch} onChange={(e) => setFieldSearch(e.target.value)} placeholder="Search fields" className={cn(inputCls, "h-9 w-36 max-w-full pl-8 text-base sm:h-8 sm:w-40 sm:text-sm")} />
                       </div>
                       <button onClick={() => set({ fields: allFields.map((f) => f.key) })} className="text-neutral-500 hover:text-neutral-950">All</button>
                       <button onClick={() => set({ fields: [] })} className="text-neutral-500 hover:text-neutral-950">None</button>
@@ -395,7 +400,7 @@ export function ScrapeDrawer({
             ))}
           </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3">
+          <div className="mt-4 flex shrink-0 items-center justify-between border-t border-neutral-100 pt-3">
             {step > 0 ? <Button variant="ghost" size="sm" onClick={() => setStep(step - 1)}>Back</Button> : <span />}
             <Button size="sm" disabled={!canNext} onClick={() => (last ? onSet(cfg) : setStep(step + 1))}>
               {last ? "Set" : "Next"}

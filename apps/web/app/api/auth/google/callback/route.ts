@@ -13,9 +13,9 @@ export const GET = api(async (req) => {
   try {
     const g = await finishGoogle(code, state);
     const user = await upsertUser({ email: g.email, name: g.name, avatarUrl: g.avatarUrl, googleId: g.googleId });
-    const { token, maxAge } = await createSession(user._id, req);
+    const { token, expiresAt } = await createSession(user._id, req);
     const res = NextResponse.redirect(`${env.appUrl}${safeNext(g.next)}`);
-    res.cookies.set(COOKIE, token, cookieOptions(maxAge));
+    res.cookies.set(COOKIE, token, cookieOptions(expiresAt));
     return res;
   } catch {
     return NextResponse.redirect(`${env.appUrl}/signup?error=1`);

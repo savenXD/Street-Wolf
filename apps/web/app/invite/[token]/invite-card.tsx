@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Preview = { campaign: string; inviter: string; email: string; status: string; signedIn: boolean; emailMatches: boolean | null; signedInAs: string | null };
@@ -68,10 +67,10 @@ export function InviteCard({ token }: { token: string }) {
 
   const next = `/invite/${token}`;
   return (
-    <>
+    <div className="wrap-anywhere">
       <h1 className="text-3xl font-semibold tracking-tight">Join {p.campaign}</h1>
       <p className="mt-2 text-neutral-500">
-        <b className="text-neutral-950">{p.inviter}</b> invited <span className="whitespace-nowrap">{p.email}</span> to work on this campaign.
+        <b className="text-neutral-950">{p.inviter}</b> invited {p.email} to work on this campaign.
       </p>
       {p.status === "accepted" && <p className="mt-6 text-sm text-neutral-600">This invite was already used.</p>}
       {p.status === "expired" && <p className="mt-6 text-sm text-neutral-600">This invite has expired. Ask {p.inviter} to send a new one.</p>}
@@ -81,22 +80,20 @@ export function InviteCard({ token }: { token: string }) {
             <>
               {p.emailMatches === false && <p className="text-sm text-neutral-600">You&apos;re signed in as <b className="text-neutral-950">{p.signedInAs}</b>, but this invite is for {p.email}. Sign out and use the invited address.</p>}
               {p.emailMatches === false ? (
-                <div className="flex gap-2">
-                  <Button className="flex-1" onClick={switchAccount} disabled={busy}>Switch account</Button>
-                  <Button className="flex-1" variant="outline" onClick={() => { setP(null); load(); }} disabled={busy}>Retry</Button>
+                <div className="grid gap-2 min-[360px]:grid-cols-2">
+                  <Button onClick={switchAccount} disabled={busy}>Switch account</Button>
+                  <Button variant="outline" onClick={() => { setP(null); load(); }} disabled={busy}>Retry</Button>
                 </div>
               ) : (
                 <Button className="w-full" onClick={accept} disabled={busy}>{busy ? "Joining…" : "Accept invite"}</Button>
               )}
             </>
           ) : (
-            <Link href={`/signup?next=${encodeURIComponent(next)}`} className="block">
-              <Button className="w-full">Sign in to accept</Button>
-            </Link>
+            <ButtonLink href={`/signup?next=${encodeURIComponent(next)}`} className="w-full">Sign in to accept</ButtonLink>
           )}
           {err && <p className="text-sm text-neutral-600">{err}</p>}
         </div>
       )}
-    </>
+    </div>
   );
 }

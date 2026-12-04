@@ -8,27 +8,64 @@ import { clientIp, forbidden, unauthorized } from "./http";
 
 export const COOKIE = "sw_session";
 
+const DAY_MS = 86_400_000;
+const sessionLifetime = env.sessionDays * DAY_MS;
+
 export async function createSession(userId: string, req: NextRequest) {
   const token = newToken();
-  const maxAge = env.sessionDays * 86400;
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + sessionLifetime);
   await (await col("sessions")).insertOne({
     _id: sha256(token),
     userId,
-    createdAt: new Date(),
-    expiresAt: new Date(Date.now() + maxAge * 1000),
+    createdAt: now,
+    expiresAt,
     ip: clientIp(req),
     userAgent: req.headers.get("user-agent")?.slice(0, 200) ?? null,
   });
-  return { token, maxAge };
+  return { token, expiresAt };
 }
 
-export const cookieOptions = (maxAge: number) => ({
+export const cookieOptions = (expires: Date) => ({
   httpOnly: true,
   sameSite: "lax" as const,
   secure: env.prod,
   path: "/",
-  maxAge,
+  expires,
 });
+
+async function activeSession(token: string) {
+  return (await col("sessions")).findOne({ _id: sha256(token), expiresAt: { $gt: new Date() } });
+}
+
+/** Restore a browser session during workspace startup and normal workspace refreshes. */
+export async function restoreBrowserSession(req: NextRequest) {
+  const token = req.cookies.get(COOKIE)?.value;
+  if (!token) return null;
+  const session = await activeSession(token);
+  if (!session) return null;
+  const user = await (await col("users")).findOne({ _id: session.userId });
+  if (!user) return null;
+
+  const now = Date.now();
+  const nextExpiry = new Date(now + sessionLifetime);
+  // Renew at most once a day with the normal lifetime, even when multiple tabs refresh together.
+  const renewBefore = new Date(nextExpiry.getTime() - Math.min(DAY_MS, sessionLifetime / 2));
+  let expiresAt = session.expiresAt;
+  if (expiresAt < renewBefore) {
+    const sessions = await col("sessions");
+    const renewed = await sessions.findOneAndUpdate(
+      { _id: session._id, expiresAt: { $gt: new Date(now), $lt: renewBefore } },
+      { $set: { expiresAt: nextExpiry } },
+      { returnDocument: "after" },
+    );
+    // Another tab may have renewed it already, or sign-out may have deleted it.
+    const active = renewed ?? await activeSession(token);
+    if (!active) return null;
+    expiresAt = active.expiresAt;
+  }
+  return { user, token, expiresAt };
+}
 
 /** The signed-in user from the session cookie, or a Bearer API token (local scraper). Null when anonymous. */
 export async function currentUser(req?: NextRequest): Promise<(User & { viaToken?: string }) | null> {
@@ -45,8 +82,8 @@ export async function currentUser(req?: NextRequest): Promise<(User & { viaToken
   }
   const token = req ? req.cookies.get(COOKIE)?.value : (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  const s = await (await col("sessions")).findOne({ _id: sha256(token) });
-  if (!s || s.expiresAt < new Date()) return null;
+  const s = await activeSession(token);
+  if (!s) return null;
   return (await (await col("users")).findOne({ _id: s.userId })) ?? null;
 }
 

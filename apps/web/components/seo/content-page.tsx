@@ -29,11 +29,11 @@ export function ContentPage({ path, crumb, eyebrow, h1, intro, sections, faqs }:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ name: crumb, path }])) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(faqs)) }} />
       <header className="border-b border-neutral-100">
-        <nav aria-label="Main" className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
+        <nav aria-label="Main" className="mx-auto flex min-h-16 max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
           <Logo />
           <div className="flex items-center gap-2">
-            <a href={githubUrl} target="_blank" rel="noreferrer" className="px-3 text-sm text-neutral-600 hover:text-neutral-950">GitHub</a>
-            <ButtonLink href="/dashboard" size="sm">Try for free</ButtonLink>
+            <a href={githubUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center px-2 text-sm text-neutral-600 hover:text-neutral-950 sm:px-3">GitHub</a>
+            <ButtonLink href="/dashboard" size="sm" className="h-10 sm:h-9">Try for free</ButtonLink>
           </div>
         </nav>
       </header>
@@ -71,7 +71,7 @@ export function ContentPage({ path, crumb, eyebrow, h1, intro, sections, faqs }:
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Frequently asked questions</h2>
           <div className="mt-6 divide-y divide-neutral-200 rounded-3xl border border-neutral-200">
             {faqs.map((f) => (
-              <div key={f.q} className="px-6 py-5">
+              <div key={f.q} className="px-4 py-5 sm:px-6">
                 <h3 className="font-medium">{f.q}</h3>
                 <p className="mt-2 leading-relaxed text-neutral-600">{f.a}</p>
               </div>

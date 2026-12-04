@@ -39,7 +39,7 @@ export function CallSummaryDialog({ name, value, onSave, onClose }: { name: stri
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-neutral-950/40" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label="Call summary" className="relative flex max-h-[85dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-neutral-200 bg-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-start justify-between gap-3 px-5 pt-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
           <div className="min-w-0">
             <p className="text-[11px] font-medium tracking-widest text-neutral-400 uppercase">Call summary</p>
             <h2 className="mt-0.5 truncate text-lg font-semibold tracking-tight">{name || "Lead"}</h2>
@@ -50,7 +50,7 @@ export function CallSummaryDialog({ name, value, onSave, onClose }: { name: stri
         </div>
 
         {/* Dotted board the points sit on. */}
-        <div className="mx-4 mt-4 min-h-40 flex-1 overflow-y-auto rounded-2xl border border-neutral-200 bg-neutral-50 p-4 [background-image:radial-gradient(#d4d4d4_1px,transparent_1px)] [background-size:16px_16px]">
+        <div className="mx-4 mt-4 min-h-[min(10rem,30dvh)] flex-1 overflow-y-auto overscroll-contain rounded-2xl border border-neutral-200 bg-neutral-50 p-4 [background-image:radial-gradient(#d4d4d4_1px,transparent_1px)] [background-size:16px_16px]">
           {editing ? (
             <textarea
               ref={area}
@@ -72,7 +72,7 @@ export function CallSummaryDialog({ name, value, onSave, onClose }: { name: stri
           )}
         </div>
 
-        <div className="flex items-center gap-2 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {editing ? (
             <>
               <p className="min-w-0 flex-1 text-xs text-neutral-400">Start each point with “-”.</p>

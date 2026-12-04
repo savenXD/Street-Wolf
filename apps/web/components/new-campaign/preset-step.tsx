@@ -10,7 +10,7 @@ export function PresetStep({ preset, choose }: { preset: CampaignPreset | null; 
   return (
     <>
       <Heading title="Who do you sell to?" hint="We'll suggest the right tools. You can change them on the next step." />
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
+      <div className="mt-6 grid gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
         {presets.map((p) => {
           const on = preset === p.id;
           return (
@@ -20,15 +20,15 @@ export function PresetStep({ preset, choose }: { preset: CampaignPreset | null; 
               disabled={!p.available}
               aria-pressed={on}
               className={cn(
-                "relative flex flex-col rounded-3xl border p-5 text-left transition-colors",
+                "relative flex min-w-0 flex-col rounded-3xl border p-4 text-left transition-colors lg:p-5",
                 on ? "border-neutral-950 bg-neutral-50" : "border-neutral-200",
                 p.available ? "hover:border-neutral-400" : "cursor-not-allowed opacity-50",
               )}
             >
-              <span className="flex items-center justify-between">
+              <span className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-brand text-3xl font-bold tracking-[-0.04em]">{p.name}</span>
                 {p.available ? (
-                  <span className={cn("flex size-5 items-center justify-center rounded-full border", on ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-300")}>
+                  <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", on ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-300")}>
                     {on && <Check className="size-3" />}
                   </span>
                 ) : (

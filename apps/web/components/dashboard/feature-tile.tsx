@@ -10,11 +10,11 @@ type TileProps = { title: string; brand: BrandName; sub: string; art: React.Reac
 function Body({ title, brand, sub, icon }: Omit<TileProps, "art">) {
   return (
     <>
-      <span className="absolute left-1/2 top-[34%] flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-black/5 transition-transform duration-300 group-hover:-translate-y-[60%] group-hover:scale-105">
+      <span className="absolute left-1/2 top-[32%] flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-black/5 transition-transform duration-300 group-hover:-translate-y-[60%] group-hover:scale-105 sm:size-14">
         {icon ?? <BrandIcon name={brand} colored className="size-8" />}
       </span>
       <span className="relative">
-        <span className="flex items-center gap-2 font-brand text-2xl font-bold leading-tight tracking-[-0.03em]">
+        <span className="flex items-center gap-2 font-brand text-xl font-bold leading-tight tracking-[-0.03em] sm:text-2xl">
           <BrandIcon name={brand} colored className="size-6 shrink-0" />
           {title}
         </span>
@@ -29,7 +29,7 @@ export function LiveTile({ href, ...p }: TileProps & { href: string }) {
   return (
     <Link
       href={href}
-      className="group relative flex aspect-[2.6/1] w-full flex-col justify-end overflow-hidden rounded-3xl border border-neutral-200 p-5 transition-all hover:-translate-y-0.5 hover:border-neutral-950 hover:shadow-lg"
+      className="group relative flex aspect-[2.6/1] min-h-36 w-full flex-col justify-end overflow-hidden rounded-3xl border border-neutral-200 p-4 transition-all hover:-translate-y-0.5 hover:border-neutral-950 hover:shadow-lg sm:min-h-40 sm:p-5"
     >
       <LinkPending overlay />
       {p.art}
@@ -44,7 +44,7 @@ export function SoftTile(p: TileProps) {
   return (
     <div
       aria-disabled
-      className="group relative flex aspect-[2.6/1] w-full cursor-default select-none flex-col justify-end overflow-hidden rounded-3xl border border-neutral-200 p-5 opacity-80 grayscale-[35%] transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-400 hover:opacity-100 hover:shadow-lg hover:grayscale-0"
+      className="group relative flex aspect-[2.6/1] min-h-36 w-full cursor-default select-none flex-col justify-end overflow-hidden rounded-3xl border border-neutral-200 p-4 opacity-80 grayscale-[35%] transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-400 hover:opacity-100 hover:shadow-lg hover:grayscale-0 sm:min-h-40 sm:p-5"
     >
       <span className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110">{p.art}</span>
       <Body {...p} />

@@ -49,19 +49,24 @@ export default function NewCampaignPage() {
     router.push("/dashboard");
   }
 
-  const next = () => (step === STEPS.length - 1 ? finish() : setStep(step + 1));
+  function goToStep(index: number) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setStep(index);
+  }
+
+  const next = () => (step === STEPS.length - 1 ? finish() : goToStep(step + 1));
   if (!ready || !signedIn) return null;
   const width = WIDE.has(current) ? "max-w-4xl" : "max-w-xl";
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="mx-auto flex gap-1.5">
+    <main className="flex flex-1 flex-col">
+      <div className="mx-auto flex w-full max-w-56 gap-1.5 px-4 sm:px-0" role="progressbar" aria-label="Campaign setup" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
         {STEPS.map((s, i) => (
-          <span key={s} className={cn("h-1 w-10 rounded-full transition-colors", i <= step ? "bg-neutral-950" : "bg-neutral-200")} />
+          <span key={s} className={cn("h-1 flex-1 rounded-full transition-colors", i <= step ? "bg-neutral-950" : "bg-neutral-200")} />
         ))}
       </div>
 
-      <div className={cn("mx-auto w-full flex-1 px-6 py-14", width)}>
+      <div className={cn("mx-auto w-full flex-1 px-4 py-8 sm:px-6 sm:py-14", width)}>
         {current === "name" && <NameStep name={name} setName={setName} onEnter={() => canContinue && next()} />}
         {current === "purpose" && <PurposeStep purpose={purpose} setPurpose={setPurpose} />}
         {current === "preset" && <PresetStep preset={preset} choose={choosePreset} />}
@@ -69,20 +74,20 @@ export default function NewCampaignPage() {
         {current === "team" && <TeamStep team={team} setTeam={setTeam} />}
       </div>
 
-      <footer className="sticky bottom-0 border-t border-neutral-100 bg-white/90 backdrop-blur">
-        <div className={cn("mx-auto flex w-full items-center justify-between px-6 py-4", width)}>
+      <footer className="sticky bottom-0 z-10 border-t border-neutral-100 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className={cn("mx-auto flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4", width)}>
           {step > 0 ? (
-            <button onClick={() => setStep(step - 1)} className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950">
+            <button onClick={() => goToStep(step - 1)} className="flex min-h-11 items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950">
               <ArrowLeft className="size-4" /> Back
             </button>
           ) : (
             <span />
           )}
-          <Button onClick={next} disabled={!canContinue}>
+          <Button onClick={next} disabled={!canContinue} className="max-sm:flex-1">
             {step === STEPS.length - 1 ? "Create campaign" : "Continue"}
           </Button>
         </div>
       </footer>
-    </div>
+    </main>
   );
 }

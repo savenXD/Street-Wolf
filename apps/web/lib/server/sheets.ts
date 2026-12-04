@@ -311,6 +311,36 @@ export async function repairCampaign(campaignId: string) {
   return places.length;
 }
 
+const OUTREACH_PAGE_SIZE = 20;
+
+/** A mobile page scans by sheet row, with search and To do applied before taking the page. */
+export async function readOutreachPage(placeId: string, after: number, query: string, todo: boolean) {
+  const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const leads = await (await leadsCol()).find(
+    {
+      placeId,
+      row: { $gt: after },
+      cells: { $type: "object", $ne: {} },
+      ...(todo && { label: { $in: [null, ""] } }),
+      ...(query && {
+        $expr: {
+          $anyElementTrue: [{
+            $map: {
+              input: { $objectToArray: { $ifNull: ["$cells", {}] } },
+              as: "cell",
+              in: { $regexMatch: { input: "$$cell.v", regex: pattern, options: "i" } },
+            },
+          }],
+        },
+      }),
+    },
+    { projection: { row: 1, cells: 1, label: 1 } },
+  ).sort({ row: 1 }).limit(OUTREACH_PAGE_SIZE + 1).toArray();
+  const extra = leads.length > OUTREACH_PAGE_SIZE;
+  const rows = leads.slice(0, OUTREACH_PAGE_SIZE).map((lead) => ({ row: lead.row, cells: lead.cells, label: lead.label ?? null }));
+  return { rows, next: extra ? rows[rows.length - 1].row : null };
+}
+
 /** Everything on the sheet in one pass, plus the true counters computed from those same rows (so they can self-heal). */
 export async function readSheet(placeId: string, skip: Set<string> = new Set(["no-pick"])) {
   const LIMIT = 200_000;

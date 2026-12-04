@@ -4,10 +4,12 @@ import "server-only";
 // (no email provider -> links are logged in dev; no Google keys -> Google sign-in answers 501).
 const trim = (v: string | undefined) => v?.trim() || undefined;
 
+const sessionDays = Number(trim(process.env.SESSION_DAYS) ?? 30);
+
 export const env = {
   prod: process.env.NODE_ENV === "production",
   appUrl: (trim(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000").replace(/\/$/, ""),
-  sessionDays: Number(process.env.SESSION_DAYS ?? 30),
+  sessionDays: Number.isFinite(sessionDays) && sessionDays > 0 ? sessionDays : 30,
   resendKey: trim(process.env.RESEND_API_KEY),
   emailFrom: trim(process.env.EMAIL_FROM) ?? "Street Wolf <onboarding@resend.dev>",
   googleId: trim(process.env.GOOGLE_CLIENT_ID),

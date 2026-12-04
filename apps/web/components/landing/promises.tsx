@@ -4,7 +4,7 @@ import { Reveal } from "@/components/landing/reveal";
 /** Product-style thumbnails: a cropped UI card sitting on a soft panel, in the same neutral palette as the rest of the page. */
 function Thumb({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex h-52 items-end overflow-hidden rounded-2xl bg-neutral-100 px-6 pt-7">
+    <div className="relative flex h-52 items-end overflow-hidden rounded-2xl bg-neutral-100 px-3 pt-7 lg:px-6">
       <div className="w-full rounded-t-xl border border-b-0 border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">{children}</div>
     </div>
   );
@@ -14,7 +14,7 @@ function Box({ title, body, tag, children, delay }: { title: string; body: strin
   return (
     <li>
       <Reveal delay={delay} className="h-full">
-        <div className="flex h-full flex-col rounded-3xl border border-neutral-200 bg-white p-5 transition-colors duration-200 hover:border-neutral-400">
+        <div className="flex h-full flex-col rounded-3xl border border-neutral-200 bg-white p-4 transition-colors duration-200 hover:border-neutral-400 lg:p-5">
           <Thumb>{children}</Thumb>
           <p className="mt-6 text-xs font-medium tracking-wide text-neutral-400 uppercase">{tag}</p>
           <h3 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h3>
@@ -36,7 +36,7 @@ function FreeThumb() {
   const rows = ["Unlimited leads", "CSV export", "No credit card"];
   return (
     <div className="p-4">
-      <div className="flex items-center justify-between text-[11px] font-medium text-neutral-500">
+      <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-medium text-neutral-500">
         <span>Street Wolf</span>
         <span className="rounded-full bg-neutral-100 px-2 py-0.5">Open source</span>
       </div>
@@ -70,17 +70,17 @@ function UiThumb() {
         <span className="font-semibold text-neutral-950">Cafes in Pune</span>
         <span className="ml-auto text-neutral-400">716 leads</span>
       </div>
-      <div className="grid grid-cols-[1.3fr_1.2fr_1fr] border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 font-medium text-neutral-500">
+      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-1 border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 font-medium text-neutral-500">
         <span>Business</span>
         <span>Phone</span>
         <span>Label</span>
       </div>
       {rows.map((r, i) => (
-        <div key={r.n} className={`grid grid-cols-[1.3fr_1.2fr_1fr] items-center border-b border-neutral-100 px-3 py-1.5 ${i === 0 ? "bg-neutral-50" : ""}`}>
+        <div key={r.n} className={`grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-1 border-b border-neutral-100 px-3 py-1.5 ${i === 0 ? "bg-neutral-50" : ""}`}>
           <span className="truncate font-medium text-neutral-900">{r.n}</span>
           <span className="truncate text-neutral-500 tabular-nums">{r.p}</span>
           <span className="flex items-center gap-1.5 text-neutral-700">
-            <span className="size-1.5 rounded-full" style={{ background: r.c }} />
+            <span className="size-1.5 shrink-0 rounded-full" style={{ background: r.c }} />
             <span className="truncate">{r.l}</span>
           </span>
         </div>
@@ -99,7 +99,7 @@ function LocalThumb() {
   ];
   return (
     <div className="text-xs">
-      <div className="flex items-center gap-2 border-b border-neutral-100 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-3 py-2">
         <svg viewBox="0 0 16 16" className="size-3.5 text-neutral-500" aria-hidden>
           <rect x="2.5" y="7" width="11" height="7" rx="1.8" fill="currentColor" />
           <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -112,9 +112,9 @@ function LocalThumb() {
       </div>
       <ul>
         {rows.map(([name, on]) => (
-          <li key={name} className="flex items-center justify-between border-b border-neutral-100 px-3 py-2">
+          <li key={name} className="flex items-center justify-between gap-2 border-b border-neutral-100 px-3 py-2">
             <span className={on ? "text-neutral-900" : "text-neutral-400"}>{name}</span>
-            <span className={`flex h-4 w-7 items-center rounded-full px-0.5 ${on ? "justify-end bg-neutral-950" : "justify-start bg-neutral-200"}`}>
+            <span className={`flex h-4 w-7 shrink-0 items-center rounded-full px-0.5 ${on ? "justify-end bg-neutral-950" : "justify-start bg-neutral-200"}`}>
               <span className="size-3 rounded-full bg-white" />
             </span>
           </li>
@@ -126,12 +126,12 @@ function LocalThumb() {
 
 export function Promises() {
   return (
-    <section className="mt-24">
+    <section className="mt-16 sm:mt-24">
       <Reveal className="text-center">
         <p className="text-xs font-medium tracking-widest text-neutral-400 uppercase">Why Street Wolf</p>
         <h3 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tighter text-balance sm:text-5xl">Free, beautiful, and yours.</h3>
       </Reveal>
-      <ul className="mt-10 grid gap-4 md:grid-cols-3">
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Box delay={0} tag="No card. No catch." title="100% free, forever." body="No paywalls, no per-lead pricing, no trial that ends. It's open source, so it stays free.">
           <FreeThumb />
         </Box>

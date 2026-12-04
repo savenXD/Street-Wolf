@@ -155,27 +155,27 @@ export function Features() {
   }, []);
 
   return (
-    <section id="features" ref={root} className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="features" ref={root} className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
       <Reveal className="text-center">
         <p className="text-xs font-medium tracking-widest text-neutral-400 uppercase">What it does</p>
-        <h2 className="mt-3 text-5xl font-semibold tracking-tighter sm:text-7xl">Runs up to 24 hours a day</h2>
+        <h2 className="mt-3 text-4xl font-semibold tracking-tighter text-balance sm:text-7xl">Runs up to 24 hours a day</h2>
       </Reveal>
 
       <FeaturesPipeline />
 
       <Promises />
 
-      <div className="fx-rows relative mt-24">
+      <div className="fx-rows relative mt-16 sm:mt-24">
         <div aria-hidden className="absolute top-0 bottom-0 left-1/2 hidden w-px -translate-x-1/2 bg-neutral-200 md:block">
           <div className="fx-spine-fill h-full w-full origin-top bg-neutral-950" />
         </div>
 
-        <div className="space-y-24 md:space-y-40">
+        <div className="space-y-16 sm:space-y-24 md:space-y-40">
           {features.map((f, i) => {
             const flip = i % 2 === 1;
             return (
-              <div key={f.platform} id={`feature-${f.kind}`} className="fx-row relative scroll-mt-24 grid items-center gap-10 md:grid-cols-[1fr_auto_1fr] md:gap-14">
-                <div className={`relative ${flip ? "md:order-3" : ""}`}>
+              <div key={f.platform} id={`feature-${f.kind}`} className="fx-row relative scroll-mt-8 grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-10 lg:gap-14">
+                <div className={`relative min-w-0 ${flip ? "md:order-3" : ""}`}>
                   <span
                     aria-hidden
                     className="fx-num pointer-events-none absolute -top-12 -left-2 -z-10 font-brand text-[9rem] leading-none font-bold text-transparent select-none sm:text-[13rem]"
@@ -191,7 +191,7 @@ export function Features() {
                     <span className="font-semibold">{f.platform}</span>
                   </div>
 
-                  <h3 className="mt-6 text-3xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
+                  <h3 className="mt-6 text-3xl leading-[1.1] font-semibold tracking-tight sm:text-4xl lg:text-5xl">
                     {f.title.split(" ").map((w, j) => (
                       <span key={j} className="mr-[0.25em] inline-block overflow-hidden pb-1 align-top">
                         <span className="fx-word inline-block">{w}</span>
@@ -208,10 +208,10 @@ export function Features() {
                     ))}
                   </div>
 
-                  <div className="fx-item mt-8 flex items-center gap-1 text-sm font-medium">
+                  <div className="fx-item mt-8 flex flex-wrap items-center gap-1 text-sm font-medium">
                     {flow.map((name, j) => (
                       <span key={name} className="flex items-center gap-1">
-                        <span className="fx-step rounded-full px-3 py-1 text-neutral-400">{name}</span>
+                        <span className="fx-step rounded-full px-2 py-1 text-neutral-400 lg:px-3">{name}</span>
                         {j < flow.length - 1 && <ArrowRight className="size-3.5 text-neutral-300" />}
                       </span>
                     ))}
@@ -227,7 +227,7 @@ export function Features() {
                 </div>
 
                 {/* Fully transparent 1:1 slot: no background, no border. */}
-                <div className={`fx-float flex justify-center ${flip ? "md:order-1" : "md:order-3"}`}>
+                <div className={`fx-float flex min-w-0 justify-center ${flip ? "md:order-1" : "md:order-3"}`}>
                   <div className="[perspective:1000px] w-full max-w-[460px]">
                     <div className="fx-slot relative aspect-square w-full [transform-style:preserve-3d]">
                       {/* Soft grey cloud behind the image. */}
