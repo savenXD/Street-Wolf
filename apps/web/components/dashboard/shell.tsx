@@ -20,6 +20,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { ready: workspaceReady, welcomed, signedIn, error, clearError } = useWorkspace();
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const ready = hydrated && workspaceReady;
+  const showContent = ready && signedIn;
   const [editing, setEditing] = useState(false);
   const router = useRouter();
   const path = usePathname();
@@ -28,8 +29,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <ShellActions.Provider value={{ newCampaign, editProfile: () => setEditing(true) }}>
-      {!ready && <AppOpening />}
-      <div className={cn("flex min-h-dvh flex-col bg-white", !ready && "hide-during-app-opening")}>
+      {!showContent && <AppOpening />}
+      <div className={cn("flex min-h-dvh flex-col bg-white", !showContent && "hide-during-app-opening")}>
         <header className="relative flex h-14 shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-3 sm:h-16 sm:px-6">
           <Logo href="/dashboard" className="text-2xl sm:text-3xl" />
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
@@ -39,7 +40,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Skeleton className="size-9 rounded-full" />
               </>
             )}
-            {ready && signedIn && (
+            {showContent && (
               <>
                 {onScrapePage && <ScraperStatus />}
                 <NotificationBell />
@@ -48,7 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </header>
-        <main className="flex min-w-0 flex-1 flex-col">{!ready ? <LoadBar /> : signedIn ? children : null}</main>
+        <main className="flex min-w-0 flex-1 flex-col">{showContent ? children : <LoadBar />}</main>
       </div>
       {error && (
         <div role="alert" className="fixed bottom-5 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl bg-neutral-950 px-4 py-3 text-sm text-white shadow-xl">
